@@ -9,6 +9,7 @@ import { AssistenteRespostaPipe } from "./assistente-resposta.pipe";
 interface MensagemChat {
   remetente: "usuario" | "assistente";
   texto: string;
+  fallback?: boolean;
 }
 
 @Component({
@@ -58,7 +59,7 @@ export class AssistenteIaComponent {
         next: (resposta) => {
           this.mensagens.update((mensagens) => [
             ...mensagens,
-            { remetente: "assistente", texto: resposta.resposta },
+            { remetente: "assistente", texto: resposta.resposta, fallback: resposta.fallback },
           ]);
           this.sugestoes.set(resposta.sugestoes ?? []);
           if (resposta.simulacaoAtualizada) {
