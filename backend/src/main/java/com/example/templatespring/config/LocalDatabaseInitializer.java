@@ -46,8 +46,11 @@ public class LocalDatabaseInitializer implements CommandLineRunner {
         Permissao gerirProdutos = garantirPermissao("PRODUTO_GERIR", "Gerenciar produtos financeiros");
         Permissao gerirRegrasFinanceiras = garantirPermissao(
                 "REGRA_FINANCEIRA_GERIR", "Documentar regras financeiras e tributárias");
+        Permissao visualizarTodosInvestimentos = garantirPermissao(
+                "INVESTIMENTO_VISUALIZAR_TODOS", "Consultar investimentos de todos os usuários");
         cargoAdmin.getPermissoes().add(gerirProdutos);
         cargoAdmin.getPermissoes().add(gerirRegrasFinanceiras);
+        cargoAdmin.getPermissoes().add(visualizarTodosInvestimentos);
         cargoRepository.save(cargoAdmin);
         garantirUsuarioAdmin(cargoAdmin);
         garantirProdutosParaDemonstracao();
