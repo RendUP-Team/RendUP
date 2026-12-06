@@ -30,6 +30,18 @@ export class InvestimentoConsultaService {
     return this.http.get<InvestimentoConsultaDetalhe>(`${this.base}/${id}`);
   }
 
+  listarAdmin(filtros: InvestimentoFiltros = {}) {
+    let params = new HttpParams()
+      .set("page", String(filtros.page ?? 0))
+      .set("size", String(filtros.size ?? 20));
+
+    if (filtros.status) params = params.set("status", filtros.status);
+    if (filtros.tipoProduto) params = params.set("tipoProduto", filtros.tipoProduto);
+    if (filtros.nomeProduto?.trim()) params = params.set("nomeProduto", filtros.nomeProduto.trim());
+
+    return this.http.get<PaginaInvestimentos>(`${this.base}/admin`, { params });
+  }
+
   listarMovimentacoes(id: string, page = 0, size = 20) {
     const params = new HttpParams().set("page", String(page)).set("size", String(size));
     return this.http.get<{ content: MovimentacaoSaldo[]; totalPages: number; totalElements: number }>(
