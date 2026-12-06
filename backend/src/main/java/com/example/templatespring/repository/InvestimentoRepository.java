@@ -19,6 +19,8 @@ public interface InvestimentoRepository extends JpaRepository<Investimento, UUID
 
     List<Investimento> findByUsuarioIdAndStatusOrderByCreatedAtDesc(UUID usuarioId, StatusInvestimento status);
 
+    List<Investimento> findByUsuarioIdAndStatus(UUID usuarioId, StatusInvestimento status);
+
     Optional<Investimento> findByIdAndUsuarioId(UUID id, UUID usuarioId);
 
     @Query(value = """

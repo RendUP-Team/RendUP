@@ -11,6 +11,8 @@ public interface MovimentacaoSaldoRepository extends JpaRepository<MovimentacaoS
 
     List<MovimentacaoSaldo> findByInvestimentoIdOrderByDataMovimentacaoDesc(UUID investimentoId);
 
+    List<MovimentacaoSaldo> findByUsuarioIdOrderByDataMovimentacaoAsc(UUID usuarioId);
+
     Page<MovimentacaoSaldo> findByInvestimentoIdAndUsuarioIdOrderByDataMovimentacaoDesc(
             UUID investimentoId, UUID usuarioId, Pageable pageable);
 

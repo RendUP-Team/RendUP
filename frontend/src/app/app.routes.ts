@@ -58,6 +58,10 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/investimentos/investimentos.component").then((m) => m.InvestimentosComponent),
       },
       {
+        path: "carteira",
+        loadComponent: () => import("./pages/carteira/carteira.component").then((m) => m.CarteiraComponent),
+      },
+      {
         path: "perfil",
         loadComponent: () => import("./pages/perfil/perfil.component").then((m) => m.PerfilComponent),
       },
