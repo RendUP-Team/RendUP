@@ -48,9 +48,18 @@ public class LocalDatabaseInitializer implements CommandLineRunner {
                 "REGRA_FINANCEIRA_GERIR", "Documentar regras financeiras e tributárias");
         Permissao visualizarTodosInvestimentos = garantirPermissao(
                 "INVESTIMENTO_VISUALIZAR_TODOS", "Consultar investimentos de todos os usuários");
+        Permissao criarBloqueio = garantirPermissao(
+                "BLOQUEIO_JUDICIAL_CRIAR", "Criar bloqueio judicial");
+        Permissao atualizarBloqueio = garantirPermissao(
+                "BLOQUEIO_JUDICIAL_ATUALIZAR", "Atualizar bloqueio judicial");
+        Permissao removerBloqueio = garantirPermissao(
+                "BLOQUEIO_JUDICIAL_REMOVER", "Desbloquear investimento judicialmente");
         cargoAdmin.getPermissoes().add(gerirProdutos);
         cargoAdmin.getPermissoes().add(gerirRegrasFinanceiras);
         cargoAdmin.getPermissoes().add(visualizarTodosInvestimentos);
+        cargoAdmin.getPermissoes().add(criarBloqueio);
+        cargoAdmin.getPermissoes().add(atualizarBloqueio);
+        cargoAdmin.getPermissoes().add(removerBloqueio);
         cargoRepository.save(cargoAdmin);
         garantirUsuarioAdmin(cargoAdmin);
         garantirProdutosParaDemonstracao();

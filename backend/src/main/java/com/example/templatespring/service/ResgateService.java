@@ -16,8 +16,10 @@ import com.example.templatespring.entity.enums.TipoProduto;
 import com.example.templatespring.entity.security.Usuario;
 import com.example.templatespring.exception.RecursoNaoEncontradoException;
 import com.example.templatespring.repository.InvestimentoRepository;
+import com.example.templatespring.repository.BloqueioJudicialRepository;
 import com.example.templatespring.repository.MovimentacaoSaldoRepository;
 import com.example.templatespring.repository.UsuarioRepository;
+import com.example.templatespring.entity.enums.StatusBloqueio;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -44,6 +46,7 @@ public class ResgateService {
     private final UsuarioAutenticadoService usuarioAutenticadoService;
     private final UsuarioRepository usuarioRepository;
     private final InvestimentoRepository investimentoRepository;
+    private final BloqueioJudicialRepository bloqueioJudicialRepository;
     private final MovimentacaoSaldoRepository movimentacaoSaldoRepository;
     private final IdempotenciaService idempotenciaService;
 
@@ -51,11 +54,13 @@ public class ResgateService {
             UsuarioAutenticadoService usuarioAutenticadoService,
             UsuarioRepository usuarioRepository,
             InvestimentoRepository investimentoRepository,
+            BloqueioJudicialRepository bloqueioJudicialRepository,
             MovimentacaoSaldoRepository movimentacaoSaldoRepository,
             IdempotenciaService idempotenciaService) {
         this.usuarioAutenticadoService = usuarioAutenticadoService;
         this.usuarioRepository = usuarioRepository;
         this.investimentoRepository = investimentoRepository;
+        this.bloqueioJudicialRepository = bloqueioJudicialRepository;
         this.movimentacaoSaldoRepository = movimentacaoSaldoRepository;
         this.idempotenciaService = idempotenciaService;
     }
@@ -72,7 +77,7 @@ public class ResgateService {
                 .status(investimento.getStatus())
                 .valorAplicado(dinheiro(investimento.getValorAplicado()))
                 .valorAtual(valorAtual)
-                .valorResgatavel(investimento.isBloqueado() ? ZERO : valorAtual)
+                .valorResgatavel(valorResgatavel(investimento))
                 .dataAplicacao(investimento.getDataAplicacao())
                 .dataVencimento(investimento.getDataVencimento())
                 .carenciaDias(investimento.getCarenciaDiasContratada())
@@ -97,7 +102,7 @@ public class ResgateService {
                             .status(investimento.getStatus())
                             .valorAplicado(dinheiro(investimento.getValorAplicado()))
                             .valorAtual(valorAtual)
-                            .valorResgatavel(investimento.isBloqueado() ? ZERO : valorAtual)
+                            .valorResgatavel(valorResgatavel(investimento))
                             .dataAplicacao(investimento.getDataAplicacao())
                             .dataVencimento(investimento.getDataVencimento())
                             .carenciaDias(investimento.getCarenciaDiasContratada())
@@ -195,6 +200,7 @@ public class ResgateService {
                 ? calcular(investimento, valorSolicitado)
                 : null;
         BigDecimal valorAtual = dinheiro(investimento.getValorAtual());
+        BigDecimal valorResgatavel = valorResgatavel(investimento);
 
         return PreviewResgateResponse.builder()
                 .validoParaConfirmacao(erros.isEmpty())
@@ -203,7 +209,7 @@ public class ResgateService {
                 .nomeProduto(investimento.getProdutoFinanceiro().getNome())
                 .status(investimento.getStatus())
                 .valorAtual(valorAtual)
-                .valorResgatavel(investimento.isBloqueado() ? ZERO : valorAtual)
+                .valorResgatavel(valorResgatavel)
                 .valorBruto(calculo == null ? null : calculo.valorBruto())
                 .impostoEstimado(calculo == null ? null : calculo.imposto())
                 .descontoAntecipacao(calculo == null ? null : calculo.descontoAntecipacao())
@@ -221,15 +227,12 @@ public class ResgateService {
 
     private List<String> validar(Investimento investimento, BigDecimal valorSolicitado) {
         List<String> erros = new ArrayList<>();
-        BigDecimal valorAtual = dinheiro(investimento.getValorAtual());
+        BigDecimal valorResgatavel = valorResgatavel(investimento);
 
         if (investimento.getStatus() != StatusInvestimento.ATIVO) {
             erros.add("O investimento não está ativo para resgate.");
         }
-        if (investimento.isBloqueado()) {
-            erros.add("O investimento possui bloqueio judicial ativo e não pode ser resgatado.");
-        }
-        if (valorAtual.compareTo(BigDecimal.ZERO) <= 0) {
+        if (valorResgatavel.compareTo(BigDecimal.ZERO) <= 0) {
             erros.add("O investimento não possui saldo aplicado para resgate.");
         }
         if (valorSolicitado != null) {
@@ -237,7 +240,7 @@ public class ResgateService {
                 erros.add("Informe um valor de resgate maior que zero.");
             } else if (valorSolicitado.scale() > 2) {
                 erros.add("O valor do resgate deve possuir no máximo duas casas decimais.");
-            } else if (valorSolicitado.compareTo(valorAtual) > 0) {
+            } else if (valorSolicitado.compareTo(valorResgatavel) > 0) {
                 erros.add("O valor solicitado é maior que o valor resgatável.");
             }
         }
@@ -258,9 +261,8 @@ public class ResgateService {
     }
 
     private boolean podeCalcular(Investimento investimento, BigDecimal valorSolicitado) {
-        BigDecimal atual = dinheiro(investimento.getValorAtual());
+        BigDecimal atual = valorResgatavel(investimento);
         return investimento.getStatus() == StatusInvestimento.ATIVO
-                && !investimento.isBloqueado()
                 && atual.compareTo(BigDecimal.ZERO) > 0
                 && (valorSolicitado == null
                 || (valorSolicitado.compareTo(BigDecimal.ZERO) > 0
@@ -270,8 +272,9 @@ public class ResgateService {
 
     private Calculo calcular(Investimento investimento, BigDecimal valorSolicitado) {
         BigDecimal valorAtual = dinheiro(investimento.getValorAtual());
-        boolean total = valorSolicitado == null || valorSolicitado.compareTo(valorAtual) >= 0;
-        BigDecimal valorBruto = total ? valorAtual : dinheiro(valorSolicitado);
+        BigDecimal valorLivre = valorResgatavel(investimento);
+        BigDecimal valorBruto = valorSolicitado == null ? valorLivre : dinheiro(valorSolicitado);
+        boolean total = valorBruto.compareTo(valorAtual) >= 0;
         BigDecimal valorAplicado = dinheiro(investimento.getValorAplicado());
         BigDecimal rendimentoTotal = valorAtual.subtract(valorAplicado).max(ZERO);
         BigDecimal rendimentoProporcional = valorAtual.compareTo(BigDecimal.ZERO) <= 0
@@ -288,7 +291,7 @@ public class ResgateService {
                 : ZERO;
         BigDecimal liquido = valorBruto.subtract(imposto).subtract(desconto).max(ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal remanescente = total ? ZERO : valorAtual.subtract(valorBruto).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal remanescente = valorAtual.subtract(valorBruto).max(ZERO).setScale(2, RoundingMode.HALF_UP);
         return new Calculo(valorAtual, valorBruto, imposto, desconto, liquido, remanescente, total, antecipado);
     }
 
@@ -332,6 +335,18 @@ public class ResgateService {
 
     private BigDecimal dinheiro(BigDecimal valor) {
         return valor == null ? ZERO : valor.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal valorResgatavel(Investimento investimento) {
+        BigDecimal valorAtual = dinheiro(investimento.getValorAtual());
+        BigDecimal valorBloqueado = dinheiro(bloqueioJudicialRepository.somarAtivos(
+                investimento.getId(), StatusBloqueio.ATIVO));
+        // Mantém a proteção de investimentos antigos que possuíam apenas a flag booleana,
+        // antes da criação do histórico de bloqueios judiciais.
+        if (investimento.isBloqueado() && valorBloqueado.compareTo(BigDecimal.ZERO) == 0) {
+            return ZERO;
+        }
+        return valorAtual.subtract(valorBloqueado).max(ZERO).setScale(2, RoundingMode.HALF_UP);
     }
 
     private record ComandoResgate(UUID investimentoId, ResgateRequest request) {

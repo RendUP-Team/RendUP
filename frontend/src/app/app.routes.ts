@@ -81,6 +81,12 @@ export const routes: Routes = [
             (m) => m.AdminRegrasFinanceirasComponent,
           ),
       },
+      {
+        path: "admin/bloqueios",
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import("./pages/admin/bloqueios/admin-bloqueios.component").then((m) => m.AdminBloqueiosComponent),
+      },
     ],
   },
   { path: "**", redirectTo: "login" },
