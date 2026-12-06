@@ -2,6 +2,7 @@ package com.example.templatespring.repository;
 
 import com.example.templatespring.entity.BloqueioJudicial;
 import com.example.templatespring.entity.enums.StatusBloqueio;
+import com.example.templatespring.entity.enums.StatusInvestimento;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -39,4 +40,28 @@ public interface BloqueioJudicialRepository extends JpaRepository<BloqueioJudici
             @Param("investimentoId") UUID investimentoId,
             @Param("status") StatusBloqueio status,
             @Param("bloqueioId") UUID bloqueioId);
+
+    @Query("""
+            select coalesce(sum(b.valorBloqueado), 0)
+            from BloqueioJudicial b
+            where b.investimento.usuario.id = :usuarioId
+              and b.investimento.status = :statusInvestimento
+              and b.status = :statusBloqueio
+            """)
+    BigDecimal somarValorBloqueadoAtivoPorUsuario(
+            @Param("usuarioId") UUID usuarioId,
+            @Param("statusInvestimento") StatusInvestimento statusInvestimento,
+            @Param("statusBloqueio") StatusBloqueio statusBloqueio);
+
+    @Query("""
+            select count(distinct b.investimento.id)
+            from BloqueioJudicial b
+            where b.investimento.usuario.id = :usuarioId
+              and b.investimento.status = :statusInvestimento
+              and b.status = :statusBloqueio
+            """)
+    long contarInvestimentosBloqueadosPorUsuario(
+            @Param("usuarioId") UUID usuarioId,
+            @Param("statusInvestimento") StatusInvestimento statusInvestimento,
+            @Param("statusBloqueio") StatusBloqueio statusBloqueio);
 }
