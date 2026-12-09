@@ -50,22 +50,26 @@ public class CarteiraService {
     private final InvestimentoRepository investimentoRepository;
     private final MovimentacaoSaldoRepository movimentacaoSaldoRepository;
     private final BloqueioJudicialRepository bloqueioJudicialRepository;
+    private final NotificacaoService notificacaoService;
 
     public CarteiraService(
             UsuarioAutenticadoService usuarioAutenticadoService,
             InvestimentoRepository investimentoRepository,
             MovimentacaoSaldoRepository movimentacaoSaldoRepository,
-            BloqueioJudicialRepository bloqueioJudicialRepository) {
+            BloqueioJudicialRepository bloqueioJudicialRepository,
+            NotificacaoService notificacaoService) {
         this.usuarioAutenticadoService = usuarioAutenticadoService;
         this.investimentoRepository = investimentoRepository;
         this.movimentacaoSaldoRepository = movimentacaoSaldoRepository;
         this.bloqueioJudicialRepository = bloqueioJudicialRepository;
+        this.notificacaoService = notificacaoService;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CarteiraResumoResponse obterResumo() {
         Usuario usuario = usuarioAutenticadoService.get();
         List<Investimento> investimentos = investimentosAtivos(usuario);
+        notificarValorizacoes(usuario, investimentos);
         BigDecimal saldoDisponivel = dinheiro(usuario.getSaldoDisponivel());
         BigDecimal totalAplicado = soma(investimentos.stream()
                 .map(Investimento::getValorAplicado)
@@ -180,6 +184,15 @@ public class CarteiraService {
 
     private List<Investimento> investimentosAtivos(Usuario usuario) {
         return investimentoRepository.findByUsuarioIdAndStatus(usuario.getId(), StatusInvestimento.ATIVO);
+    }
+
+    private void notificarValorizacoes(Usuario usuario, List<Investimento> investimentos) {
+        for (Investimento investimento : investimentos) {
+            BigDecimal valorProjetado = valorAtualProjetado(investimento);
+            if (valorProjetado.compareTo(dinheiro(investimento.getValorAtual())) > 0) {
+                notificacaoService.notificarValorizacao(usuario, investimento, valorProjetado);
+            }
+        }
     }
 
     private BigDecimal valorAtualProjetado(Investimento investimento) {

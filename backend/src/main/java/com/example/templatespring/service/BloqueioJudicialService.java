@@ -36,16 +36,19 @@ public class BloqueioJudicialService {
     private final BloqueioJudicialHistoricoRepository historicoRepository;
     private final InvestimentoRepository investimentoRepository;
     private final UsuarioAutenticadoService usuarioAutenticadoService;
+    private final NotificacaoService notificacaoService;
 
     public BloqueioJudicialService(
             BloqueioJudicialRepository bloqueioRepository,
             BloqueioJudicialHistoricoRepository historicoRepository,
             InvestimentoRepository investimentoRepository,
-            UsuarioAutenticadoService usuarioAutenticadoService) {
+            UsuarioAutenticadoService usuarioAutenticadoService,
+            NotificacaoService notificacaoService) {
         this.bloqueioRepository = bloqueioRepository;
         this.historicoRepository = historicoRepository;
         this.investimentoRepository = investimentoRepository;
         this.usuarioAutenticadoService = usuarioAutenticadoService;
+        this.notificacaoService = notificacaoService;
     }
 
     @Transactional
@@ -70,6 +73,7 @@ public class BloqueioJudicialService {
         investimento.setUpdatedAt(agora);
         investimentoRepository.save(investimento);
         registrarHistorico(salvo, executor, AcaoBloqueioJudicial.CRIADO, agora);
+        notificacaoService.notificarBloqueio(investimento.getUsuario(), investimento, salvo.getId());
         return mapear(salvo);
     }
 
@@ -91,6 +95,7 @@ public class BloqueioJudicialService {
         bloqueio.setUpdatedAt(LocalDateTime.now());
         BloqueioJudicial salvo = bloqueioRepository.save(bloqueio);
         registrarHistorico(salvo, executor, AcaoBloqueioJudicial.ATUALIZADO, salvo.getUpdatedAt());
+        notificacaoService.notificarBloqueioAtualizado(investimento.getUsuario(), investimento, salvo.getId());
         return mapear(salvo);
     }
 
@@ -115,6 +120,7 @@ public class BloqueioJudicialService {
         investimento.setUpdatedAt(agora);
         investimentoRepository.save(investimento);
         registrarHistorico(salvo, executor, AcaoBloqueioJudicial.DESBLOQUEADO, agora);
+        notificacaoService.notificarDesbloqueio(investimento.getUsuario(), investimento, salvo.getId());
         return mapear(salvo);
     }
 

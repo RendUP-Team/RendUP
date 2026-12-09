@@ -44,6 +44,7 @@ public class ContratacaoService {
     private final InvestimentoRepository investimentoRepository;
     private final MovimentacaoSaldoRepository movimentacaoRepository;
     private final IdempotenciaService idempotenciaService;
+    private final NotificacaoService notificacaoService;
 
     public ContratacaoService(
             UsuarioAutenticadoService usuarioAutenticadoService,
@@ -51,13 +52,15 @@ public class ContratacaoService {
             ProdutoFinanceiroRepository produtoRepository,
             InvestimentoRepository investimentoRepository,
             MovimentacaoSaldoRepository movimentacaoRepository,
-            IdempotenciaService idempotenciaService) {
+            IdempotenciaService idempotenciaService,
+            NotificacaoService notificacaoService) {
         this.usuarioAutenticadoService = usuarioAutenticadoService;
         this.usuarioRepository = usuarioRepository;
         this.produtoRepository = produtoRepository;
         this.investimentoRepository = investimentoRepository;
         this.movimentacaoRepository = movimentacaoRepository;
         this.idempotenciaService = idempotenciaService;
+        this.notificacaoService = notificacaoService;
     }
 
     @Transactional(readOnly = true)
@@ -69,13 +72,24 @@ public class ContratacaoService {
 
     public ContratacaoResponse contratar(ContratacaoRequest request, String chaveIdempotencia) {
         Usuario usuario = usuarioAutenticadoService.get();
-        return idempotenciaService.executar(
-                usuario.getId(),
-                TipoOperacaoFinanceira.CONTRATACAO,
-                chaveIdempotencia,
-                request,
-                ContratacaoResponse.class,
-                () -> executarContratacao(usuario.getId(), request));
+        try {
+            return idempotenciaService.executar(
+                    usuario.getId(),
+                    TipoOperacaoFinanceira.CONTRATACAO,
+                    chaveIdempotencia,
+                    request,
+                    ContratacaoResponse.class,
+                    () -> executarContratacao(usuario.getId(), request));
+        } catch (RuntimeException exception) {
+            notificacaoService.notificarFalhaOperacao(
+                    usuario,
+                    "contratação",
+                    chaveIdempotencia == null || chaveIdempotencia.isBlank()
+                            ? UUID.randomUUID().toString()
+                            : chaveIdempotencia,
+                    "produtoFinanceiroId=" + (request == null ? null : request.getProdutoFinanceiroId()));
+            throw exception;
+        }
     }
 
     @Transactional
@@ -130,6 +144,7 @@ public class ContratacaoService {
         movimentacao.setSaldoApos(saldoApos);
         movimentacao.setDataMovimentacao(agora);
         movimentacaoRepository.save(movimentacao);
+        notificacaoService.notificarContratacao(usuario, salvo, valor);
 
         PreviaCalculo calculo = calcular(produto, valor);
         return ContratacaoResponse.builder()

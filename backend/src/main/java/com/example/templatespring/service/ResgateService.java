@@ -49,6 +49,7 @@ public class ResgateService {
     private final BloqueioJudicialRepository bloqueioJudicialRepository;
     private final MovimentacaoSaldoRepository movimentacaoSaldoRepository;
     private final IdempotenciaService idempotenciaService;
+    private final NotificacaoService notificacaoService;
 
     public ResgateService(
             UsuarioAutenticadoService usuarioAutenticadoService,
@@ -56,13 +57,15 @@ public class ResgateService {
             InvestimentoRepository investimentoRepository,
             BloqueioJudicialRepository bloqueioJudicialRepository,
             MovimentacaoSaldoRepository movimentacaoSaldoRepository,
-            IdempotenciaService idempotenciaService) {
+            IdempotenciaService idempotenciaService,
+            NotificacaoService notificacaoService) {
         this.usuarioAutenticadoService = usuarioAutenticadoService;
         this.usuarioRepository = usuarioRepository;
         this.investimentoRepository = investimentoRepository;
         this.bloqueioJudicialRepository = bloqueioJudicialRepository;
         this.movimentacaoSaldoRepository = movimentacaoSaldoRepository;
         this.idempotenciaService = idempotenciaService;
+        this.notificacaoService = notificacaoService;
     }
 
     @Transactional(readOnly = true)
@@ -123,13 +126,24 @@ public class ResgateService {
 
     public ResgateResponse resgatar(UUID investimentoId, ResgateRequest request, String chaveIdempotencia) {
         Usuario usuario = usuarioAutenticadoService.get();
-        return idempotenciaService.executar(
-                usuario.getId(),
-                TipoOperacaoFinanceira.RESGATE,
-                chaveIdempotencia,
-                new ComandoResgate(investimentoId, request),
-                ResgateResponse.class,
-                () -> executarResgate(usuario.getId(), investimentoId, request));
+        try {
+            return idempotenciaService.executar(
+                    usuario.getId(),
+                    TipoOperacaoFinanceira.RESGATE,
+                    chaveIdempotencia,
+                    new ComandoResgate(investimentoId, request),
+                    ResgateResponse.class,
+                    () -> executarResgate(usuario.getId(), investimentoId, request));
+        } catch (RuntimeException exception) {
+            notificacaoService.notificarFalhaOperacao(
+                    usuario,
+                    "resgate",
+                    chaveIdempotencia == null || chaveIdempotencia.isBlank()
+                            ? UUID.randomUUID().toString()
+                            : chaveIdempotencia,
+                    "investimentoId=" + investimentoId);
+            throw exception;
+        }
     }
 
     @Transactional
@@ -180,6 +194,7 @@ public class ResgateService {
         movimentacao.setSaldoApos(saldoApos);
         movimentacao.setDataMovimentacao(agora);
         movimentacaoSaldoRepository.save(movimentacao);
+        notificacaoService.notificarResgate(usuario, investimento, calculo.valorLiquido());
 
         return ResgateResponse.builder()
                 .investimentoId(investimentoId)
