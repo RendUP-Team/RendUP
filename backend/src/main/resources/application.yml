@@ -41,3 +41,5 @@ xai:
   model: ${GROQ_MODEL:openai/gpt-oss-120b}
   intervalo-minimo-ms: ${GROQ_CHAT_INTERVALO_MINIMO_MS:3000}
   max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS:${XAI_MAX_COMPLETION_TOKENS:800}}
+  connect-timeout-ms: ${GROQ_CONNECT_TIMEOUT_MS:${XAI_CONNECT_TIMEOUT_MS:10000}}
+  read-timeout-ms: ${GROQ_READ_TIMEOUT_MS:${XAI_READ_TIMEOUT_MS:60000}}

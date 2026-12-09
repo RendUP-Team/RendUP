@@ -40,7 +40,7 @@ public class CatalogoSincronizacaoService {
     private final ImportacaoCatalogoRepository importacaoRepository;
 
     @Value("${catalogo.sincronizacao.tentativas:2}")
-    private int tentativas;
+    private int tentativas = 2;
 
     public CatalogoSincronizacaoService(
             CatalogoFonteClient fonteClient,
@@ -190,6 +190,9 @@ public class CatalogoSincronizacaoService {
                 return resposta;
             } catch (CatalogoFonteException exception) {
                 ultimaFalha = exception;
+            } catch (RuntimeException exception) {
+                ultimaFalha = new CatalogoFonteException(
+                        "A fonte externa do catálogo está indisponível no momento.", exception);
             }
         }
         throw ultimaFalha == null

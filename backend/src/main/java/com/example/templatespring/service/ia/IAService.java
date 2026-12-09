@@ -67,7 +67,10 @@ public class IAService {
             }
 
             ChatCompletionChoice choice = response.choices().get(0);
-            if (choice == null || choice.message() == null || !StringUtils.hasText(choice.message().content())) {
+            if (choice == null
+                    || choice.message() == null
+                    || !StringUtils.hasText(choice.message().content())
+                    || "length".equalsIgnoreCase(choice.finishReason())) {
                 throw new IAIndisponivelException("A IA não retornou uma resposta válida.");
             }
 

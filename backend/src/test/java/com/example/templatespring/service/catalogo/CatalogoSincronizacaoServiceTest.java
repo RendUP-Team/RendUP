@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -91,6 +92,39 @@ class CatalogoSincronizacaoServiceTest {
         assertThat(resultado.getRejeitados()).isEqualTo(1);
         verify(produtoRepository, never()).save(any(ProdutoFinanceiro.class));
         verify(importacaoRepository).save(any(ImportacaoCatalogo.class));
+    }
+
+    @Test
+    void tentaNovamenteQuandoAFonteFalhaTemporariamente() {
+        ItemCatalogoProdutoRequest item = itemValido();
+        CatalogoFonteResponse fonte = fonte("v1.0.0", List.of(item));
+
+        when(fonteClient.buscarCatalogo())
+                .thenThrow(new CatalogoFonteException("Fonte temporariamente indisponível."))
+                .thenReturn(fonte);
+        when(produtoRepository.findByOrigemCatalogoAndCodigoExterno("MOCK_CATALOGO_EXTERNO", "CDB-001"))
+                .thenReturn(Optional.empty());
+        when(produtoRepository.findByNomeIgnoreCaseAndTipoProduto(item.getNome(), item.getTipoProduto()))
+                .thenReturn(Optional.empty());
+        when(produtoRepository.findByOrigemCatalogo("MOCK_CATALOGO_EXTERNO"))
+                .thenReturn(List.of());
+
+        ResultadoImportacaoResponse resultado = service.sincronizar();
+
+        assertThat(resultado.getStatus()).isEqualTo("SUCESSO");
+        verify(fonteClient, times(2)).buscarCatalogo();
+    }
+
+    @Test
+    void transformaFalhaInesperadaDaFonteEmErroControladoSemAlterarCatalogo() {
+        when(fonteClient.buscarCatalogo()).thenThrow(new IllegalStateException("detalhe interno"));
+
+        ResultadoImportacaoResponse resultado = service.sincronizar();
+
+        assertThat(resultado.getStatus()).isEqualTo("FALHA");
+        assertThat(resultado.getMensagem()).isEqualTo("A fonte externa do catálogo está indisponível no momento.");
+        assertThat(resultado.getMensagem()).doesNotContain("detalhe interno");
+        verify(produtoRepository, never()).save(any(ProdutoFinanceiro.class));
     }
 
     @Test
