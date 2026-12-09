@@ -25,6 +25,9 @@
     @for (item of mensagens(); track $index) {
       <div class="chat-mensagem" [class.mensagem-usuario]="item.remetente === 'usuario'">
         <span class="chat-autor">{{ item.remetente === "usuario" ? "Você" : "RendUP" }}</span>
+        @if (item.fallback) {
+          <span class="chat-fallback">Resposta de contingência</span>
+        }
         @if (item.remetente === "assistente") {
           <div class="chat-texto-formatado" [innerHTML]="item.texto | assistenteResposta"></div>
         } @else {

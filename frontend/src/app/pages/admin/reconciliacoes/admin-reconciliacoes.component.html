@@ -1,0 +1,96 @@
+<section class="reconciliacoes-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">OPERAÇÃO ADMINISTRATIVA</span>
+      <h1>Reconciliação financeira</h1>
+      <p>Confira se saldos, investimentos e movimentações permanecem consistentes.</p>
+    </div>
+    <button type="button" class="primary-button" (click)="executar()" [disabled]="carregando()">
+      {{ carregando() ? "Conferindo..." : "Executar reconciliação" }}
+    </button>
+  </header>
+
+  <div class="notice">
+    A reconciliação apenas identifica e registra divergências. Nenhum saldo ou investimento é corrigido automaticamente.
+  </div>
+
+  @if (erro()) {
+    <div class="feedback error" role="alert">{{ erro() }}</div>
+  }
+  @if (sucesso()) {
+    <div class="feedback success" role="status">{{ sucesso() }}</div>
+  }
+
+  @if (ultimaExecucao(); as resultado) {
+    <section class="result-card" [class.has-divergence]="resultado.status === 'DIVERGENCIA'">
+      <div class="result-heading">
+        <div>
+          <span class="eyebrow">ÚLTIMA EXECUÇÃO</span>
+          <h2>{{ statusLabel(resultado.status) }}</h2>
+          <p>Executada em {{ formatarData(resultado.executadaEm) }} por {{ resultado.usuarioExecutorNome }}.</p>
+        </div>
+        <span class="status-badge" [class.danger]="resultado.status === 'DIVERGENCIA'">
+          {{ resultado.quantidadeDivergencias }} divergência(s)
+        </span>
+      </div>
+
+      <div class="metrics-grid">
+        <div><span>Usuários conferidos</span><strong>{{ resultado.usuariosConferidos }}</strong></div>
+        <div><span>Investimentos conferidos</span><strong>{{ resultado.investimentosConferidos }}</strong></div>
+        <div><span>Movimentações conferidas</span><strong>{{ resultado.movimentacoesConferidas }}</strong></div>
+        <div><span>Saldo registrado</span><strong>{{ formatarValor(resultado.saldoRegistrado) }}</strong></div>
+        <div><span>Saldo derivado</span><strong>{{ formatarValor(resultado.saldoDerivado) }}</strong></div>
+        <div><span>Investimentos atuais</span><strong>{{ formatarValor(resultado.investimentosRegistrados) }}</strong></div>
+      </div>
+
+      @if (resultado.divergencias.length > 0) {
+        <div class="divergences">
+          <h3>Divergências registradas</h3>
+          @for (divergencia of resultado.divergencias; track divergencia.id) {
+            <article class="divergence-item">
+              <div>
+                <strong>{{ divergencia.tipo }} · {{ divergencia.campo }}</strong>
+                <p>{{ divergencia.descricao }}</p>
+              </div>
+              @if (divergencia.valorEsperado !== null || divergencia.valorRegistrado !== null) {
+                <div class="divergence-values">
+                  <span>Esperado: {{ divergencia.valorEsperado === null ? "—" : formatarValor(divergencia.valorEsperado) }}</span>
+                  <span>Registrado: {{ divergencia.valorRegistrado === null ? "—" : formatarValor(divergencia.valorRegistrado) }}</span>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="consistent-message">Nenhuma divergência foi encontrada nos dados conferidos.</div>
+      }
+    </section>
+  }
+
+  <section class="history-card">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">HISTÓRICO</span>
+        <h2>Execuções anteriores</h2>
+      </div>
+      <button type="button" (click)="carregarHistorico()" [disabled]="carregandoHistorico()">Atualizar</button>
+    </div>
+
+    @if (historico().length === 0 && !carregandoHistorico()) {
+      <div class="empty-state">Nenhuma reconciliação foi executada ainda.</div>
+    } @else {
+      <div class="history-list">
+        @for (resultado of historico(); track resultado.id) {
+          <button type="button" class="history-row" [class.divergent]="resultado.status === 'DIVERGENCIA'" (click)="exibir(resultado)">
+            <span>
+              <strong>{{ statusLabel(resultado.status) }}</strong>
+              <small>{{ formatarData(resultado.executadaEm) }}</small>
+            </span>
+            <span>{{ resultado.quantidadeDivergencias }} divergência(s)</span>
+            <span class="view-label">Consultar</span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+</section>

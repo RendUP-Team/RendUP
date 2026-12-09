@@ -1,0 +1,264 @@
+.reconciliacoes-page {
+  display: grid;
+  max-width: 1180px;
+  margin: 0 auto;
+  gap: 18px;
+}
+
+.page-header,
+.result-heading,
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  margin-top: 6px;
+  font-size: clamp(28px, 4vw, 42px);
+}
+
+h2 {
+  margin-top: 5px;
+  font-size: 21px;
+}
+
+h3 {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.page-header p,
+.result-heading p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+button {
+  font-weight: 700;
+}
+
+.primary-button {
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+  background: linear-gradient(135deg, var(--primary), var(--primary-secondary));
+}
+
+.notice,
+.feedback,
+.result-card,
+.history-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.notice,
+.feedback {
+  padding: 13px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.feedback.error {
+  border-color: rgba(255, 90, 95, 0.45);
+  color: #ffc2c4;
+  background: rgba(255, 90, 95, 0.09);
+}
+
+.feedback.success {
+  border-color: rgba(62, 243, 154, 0.4);
+  color: #b8ffd9;
+  background: rgba(62, 243, 154, 0.09);
+}
+
+.result-card,
+.history-card {
+  padding: 22px;
+}
+
+.result-card.has-divergence {
+  border-color: rgba(255, 90, 95, 0.45);
+}
+
+.status-badge {
+  padding: 7px 10px;
+  border: 1px solid rgba(62, 243, 154, 0.35);
+  border-radius: 999px;
+  color: var(--ok);
+  background: rgba(62, 243, 154, 0.1);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.status-badge.danger {
+  border-color: rgba(255, 90, 95, 0.4);
+  color: #ffb8ba;
+  background: rgba(255, 90, 95, 0.1);
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.metrics-grid div {
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.metrics-grid span,
+.divergence-values,
+.history-row small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.metrics-grid strong {
+  font-size: 15px;
+}
+
+.divergences {
+  margin-top: 22px;
+}
+
+.divergence-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid var(--border);
+}
+
+.divergence-item strong {
+  color: #ffb8ba;
+  font-size: 12px;
+}
+
+.divergence-item p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.divergence-values {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 5px;
+  text-align: right;
+}
+
+.consistent-message,
+.empty-state {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid rgba(62, 243, 154, 0.25);
+  border-radius: 10px;
+  color: #b8ffd9;
+  background: rgba(62, 243, 154, 0.07);
+  font-size: 13px;
+}
+
+.section-heading {
+  align-items: center;
+}
+
+.history-list {
+  display: grid;
+  margin-top: 15px;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.history-row:hover {
+  color: var(--accent);
+}
+
+.history-row > span:first-child {
+  display: grid;
+  gap: 5px;
+}
+
+.history-row.divergent strong,
+.history-row.divergent > span:nth-child(2) {
+  color: #ffb8ba;
+}
+
+.view-label {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .page-header,
+  .result-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .divergence-item {
+    flex-direction: column;
+  }
+
+  .divergence-values {
+    text-align: left;
+  }
+
+  .history-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .view-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 460px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}

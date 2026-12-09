@@ -34,6 +34,27 @@
       </span>
       <span>Simulador</span>
     </a>
+    <a routerLink="/carteira" routerLinkActive="active" class="nav-item">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+        </svg>
+      </span>
+      <span>Minha carteira</span>
+    </a>
+    <a routerLink="/investimentos" routerLinkActive="active" class="nav-item">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16" />
+          <path d="M7 16V9" />
+          <path d="M12 16V5" />
+          <path d="M17 16v-7" />
+        </svg>
+      </span>
+      <span>Meus investimentos</span>
+    </a>
     <a routerLink="/simulacoes" routerLinkActive="active" class="nav-item">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -44,6 +65,16 @@
         </svg>
       </span>
       <span>Histórico</span>
+    </a>
+    <a routerLink="/resgates" routerLinkActive="active" class="nav-item">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v14" />
+          <path d="m7 12 5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+      </span>
+      <span>Resgatar investimentos</span>
     </a>
   </nav>
 
@@ -90,6 +121,32 @@
             </svg>
           </span>
           <span>Regras financeiras</span>
+        </a>
+      }
+      @if (isAdmin) {
+        <a routerLink="/admin/bloqueios" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="10" width="14" height="10" rx="2" />
+              <path d="M8 10V8a4 4 0 0 1 8 0v2" />
+              <path d="M12 14v3" />
+            </svg>
+          </span>
+          <span>Bloqueios judiciais</span>
+        </a>
+      }
+      @if (podeExecutarReconciliacao) {
+        <a routerLink="/admin/reconciliacoes" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16" />
+              <path d="M4 12h16" />
+              <path d="M4 17h16" />
+              <path d="m7 7 2 2 4-4" />
+              <path d="m7 17 2 2 4-4" />
+            </svg>
+          </span>
+          <span>Reconciliação</span>
         </a>
       }
     </nav>

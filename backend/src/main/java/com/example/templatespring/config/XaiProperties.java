@@ -9,4 +9,6 @@ public record XaiProperties(
         String baseUrl,
         String model,
         Long intervaloMinimoMs,
-        Integer maxCompletionTokens) {}
+        Integer maxCompletionTokens,
+        Long connectTimeoutMs,
+        Long readTimeoutMs) {}

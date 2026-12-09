@@ -11,11 +11,18 @@ import org.springframework.web.client.RestTemplate;
 @EnableConfigurationProperties(XaiProperties.class)
 public class XaiConfig {
 
+    private static final long TIMEOUT_PADRAO_MS = 10_000L;
+    private static final long LEITURA_PADRAO_MS = 60_000L;
+
     @Bean
-    public RestTemplate xaiRestTemplate() {
+    public RestTemplate xaiRestTemplate(XaiProperties properties) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(10));
-        factory.setReadTimeout(Duration.ofSeconds(60));
+        factory.setConnectTimeout(Duration.ofMillis(timeoutValido(properties.connectTimeoutMs(), TIMEOUT_PADRAO_MS)));
+        factory.setReadTimeout(Duration.ofMillis(timeoutValido(properties.readTimeoutMs(), LEITURA_PADRAO_MS)));
         return new RestTemplate(factory);
+    }
+
+    private long timeoutValido(Long valor, long padrao) {
+        return valor == null || valor <= 0 ? padrao : valor;
     }
 }
