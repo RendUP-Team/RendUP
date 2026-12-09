@@ -1,0 +1,165 @@
+<main class="investimentos-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">OPERAÇÕES FINANCEIRAS</span>
+      <h1>Meus investimentos</h1>
+      <p>Consulte seus investimentos, valores contratados e o histórico de movimentações.</p>
+    </div>
+    <button type="button" class="secondary-button" (click)="carregar()" [disabled]="carregando()">
+      Atualizar consulta
+    </button>
+  </header>
+
+  <section class="filter-panel" aria-label="Filtros dos investimentos">
+    <div class="section-kicker">CONSULTAR CARTEIRA</div>
+    <div class="filter-grid">
+      <label>
+        Produto
+        <input type="search" [(ngModel)]="nomeProduto" placeholder="Ex.: CDB, LCI..." (keyup.enter)="carregar(0)" />
+      </label>
+      <label>
+        Tipo
+        <select [(ngModel)]="tipoProduto">
+          <option value="">Todos os tipos</option>
+          <option value="CDB">CDB</option>
+          <option value="LCI">LCI</option>
+          <option value="LCA">LCA</option>
+          <option value="LC">LC</option>
+          <option value="TESOURO_SELIC">Tesouro Selic</option>
+          <option value="POUPANCA">Poupança</option>
+          <option value="FUNDO">Fundo</option>
+          <option value="ACAO">Ação</option>
+        </select>
+      </label>
+      <label>
+        Status
+        <select [(ngModel)]="status">
+          <option value="">Todos os status</option>
+          <option value="ATIVO">Ativos</option>
+          <option value="RESGATADO">Resgatados</option>
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button type="button" class="secondary-button" (click)="limparFiltros()">Limpar</button>
+        <button type="button" class="primary-button" (click)="carregar(0)">Consultar</button>
+      </div>
+    </div>
+  </section>
+
+  @if (erro(); as mensagem) {
+    <section class="state-card error" role="alert">
+      <span>{{ mensagem }}</span>
+      <button type="button" class="secondary-button" (click)="carregar()">Tentar novamente</button>
+    </section>
+  } @else if (carregando()) {
+    <section class="state-card" role="status">Consultando seus investimentos...</section>
+  } @else if (investimentos().length === 0) {
+    <section class="state-card empty-state">
+      <strong>Nenhum investimento encontrado.</strong>
+      <span>Os investimentos contratados aparecerão aqui para consulta.</span>
+    </section>
+  } @else {
+    <div class="result-heading">
+      <div>
+        <span class="section-kicker">CARTEIRA</span>
+        <h2>{{ totalInvestimentos() }} investimento(s) encontrado(s)</h2>
+      </div>
+      <span class="page-indicator">Página {{ paginaAtual() + 1 }} de {{ totalPaginas() }}</span>
+    </div>
+
+    <section class="investments-grid" aria-label="Meus investimentos">
+      @for (item of investimentos(); track item.id) {
+        <article class="investment-card" [class.selected]="detalhe()?.id === item.id">
+          <div class="card-topline">
+            <span class="product-type">{{ formatarTipo(item.tipoProduto) }}</span>
+            <span class="status-badge" [class.resgatado]="item.status === 'RESGATADO'">
+              {{ formatarStatus(item.status) }}
+            </span>
+          </div>
+          <h2>{{ item.nomeProduto }}</h2>
+          <dl class="investment-data">
+            <div><dt>Valor aplicado</dt><dd>{{ formatarMoeda(item.valorAplicado) }}</dd></div>
+            <div><dt>Valor atual</dt><dd class="highlight">{{ formatarMoeda(item.valorAtual) }}</dd></div>
+            <div><dt>Aplicação</dt><dd>{{ formatarData(item.dataAplicacao) }}</dd></div>
+            <div><dt>Vencimento</dt><dd>{{ formatarData(item.dataVencimento) }}</dd></div>
+          </dl>
+          @if (item.bloqueado) {
+            <div class="warning-text">Bloqueio judicial ativo.</div>
+          }
+          <button type="button" class="primary-button full-button" (click)="abrirDetalhe(item)">
+            Ver detalhes e movimentações
+          </button>
+        </article>
+      }
+    </section>
+
+    <nav class="pagination" aria-label="Paginação dos investimentos">
+      <button type="button" class="secondary-button" (click)="paginaAnterior()" [disabled]="paginaAtual() === 0">
+        Anterior
+      </button>
+      <span>Página {{ paginaAtual() + 1 }} de {{ totalPaginas() }}</span>
+      <button type="button" class="secondary-button" (click)="proximaPagina()" [disabled]="paginaAtual() + 1 >= totalPaginas()">
+        Próxima
+      </button>
+    </nav>
+  }
+
+  @if (carregandoDetalhe()) {
+    <section class="detail-panel state-card" role="status">Carregando o detalhe do investimento...</section>
+  } @else if (erroDetalhe(); as mensagem) {
+    <section class="detail-panel state-card error" role="alert">
+      <span>{{ mensagem }}</span>
+      <button type="button" class="secondary-button" (click)="fecharDetalhe()">Fechar</button>
+    </section>
+  } @else if (detalhe(); as item) {
+    <section class="detail-panel" aria-label="Detalhe do investimento">
+      <div class="detail-header">
+        <div>
+          <span class="section-kicker">DETALHE DO INVESTIMENTO</span>
+          <h2>{{ item.nomeProduto }}</h2>
+          <p>{{ formatarTipo(item.tipoProduto) }} · {{ formatarStatus(item.status) }}</p>
+        </div>
+        <button type="button" class="secondary-button" (click)="fecharDetalhe()">Fechar detalhe</button>
+      </div>
+
+      <div class="detail-grid">
+        <div><span>Valor aplicado</span><strong>{{ formatarMoeda(item.valorAplicado) }}</strong></div>
+        <div><span>Valor atual</span><strong>{{ formatarMoeda(item.valorAtual) }}</strong></div>
+        <div><span>Rentabilidade do produto</span><strong>{{ item.rentabilidadePercentual ?? 0 | number: '1.2-2' }}% a.a.</strong></div>
+        <div><span>Liquidez</span><strong>{{ formatarLiquidez(item.liquidez) }}</strong></div>
+        <div><span>Data da aplicação</span><strong>{{ formatarData(item.dataAplicacao) }}</strong></div>
+        <div><span>Data de vencimento</span><strong>{{ formatarData(item.dataVencimento) }}</strong></div>
+      </div>
+
+      <div class="movimentacoes-heading">
+        <div>
+          <span class="section-kicker">HISTÓRICO</span>
+          <h3>Movimentações do investimento</h3>
+        </div>
+        <span>{{ item.movimentacoes.length }} registro(s)</span>
+      </div>
+
+      @if (item.movimentacoes.length === 0) {
+        <p class="muted-copy">Ainda não existem movimentações registradas para este investimento.</p>
+      } @else {
+        <div class="movement-list">
+          @for (movimentacao of item.movimentacoes; track movimentacao.id) {
+            <div class="movement-row">
+              <div>
+                <strong>{{ formatarMovimentacao(movimentacao.tipo) }}</strong>
+                <span>{{ formatarDataHora(movimentacao.dataMovimentacao) }}</span>
+              </div>
+              <strong [class.negative-value]="movimentacao.valor < 0" [class.positive-value]="movimentacao.valor > 0">
+                {{ formatarMoeda(movimentacao.valor) }}
+              </strong>
+              <div class="movement-balance">
+                <span>Saldo antes {{ formatarMoeda(movimentacao.saldoAntes) }}</span>
+                <span>Saldo após {{ formatarMoeda(movimentacao.saldoApos) }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,116 @@
+<main class="admin-blocks-page">
+  @if (bloqueioParaDesbloquear(); as bloqueio) {
+    <div class="modal-backdrop" role="presentation" (click)="cancelarDesbloqueio()">
+      <section class="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="desbloqueio-titulo" (click)="$event.stopPropagation()">
+        <span class="section-kicker">CONFIRMAÇÃO</span>
+        <h2 id="desbloqueio-titulo">Desbloquear processo?</h2>
+        <p>O processo <strong>{{ bloqueio.numeroProcesso }}</strong> deixará de impedir o resgate do valor bloqueado.</p>
+        <p class="muted-copy">A ação será registrada e não apagará o histórico.</p>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" (click)="cancelarDesbloqueio()">Cancelar</button>
+          <button type="button" class="danger-button" [disabled]="salvando()" (click)="confirmarDesbloqueio()">
+            {{ salvando() ? "Desbloqueando..." : "Confirmar desbloqueio" }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRAÇÃO</span>
+      <h1>Bloqueios judiciais</h1>
+      <p>Gerencie impedimentos financeiros e consulte o histórico de cada alteração.</p>
+    </div>
+    <button type="button" class="secondary-button" (click)="carregarInvestimentos()" [disabled]="carregando()">Atualizar lista</button>
+  </header>
+
+  @if (erro(); as mensagem) { <section class="alert error" role="alert">{{ mensagem }}</section> }
+  @if (sucesso(); as mensagem) { <section class="alert success" role="status">{{ mensagem }}</section> }
+
+  <section class="filter-panel">
+    <div class="filter-grid">
+      <label>Produto <input type="search" [(ngModel)]="nomeFiltro" placeholder="Buscar investimento" (keyup.enter)="carregarInvestimentos()" /></label>
+      <label>Status <select [(ngModel)]="statusFiltro"><option value="">Todos</option><option value="ATIVO">Ativos</option><option value="RESGATADO">Resgatados</option></select></label>
+      <button type="button" class="primary-button" (click)="carregarInvestimentos()">Filtrar</button>
+    </div>
+  </section>
+
+  <div class="admin-grid">
+    <section class="panel investments-panel">
+      <div class="panel-heading">
+        <div><span class="section-kicker">INVESTIMENTOS</span><h2>Selecione um investimento</h2></div>
+        <span class="count">{{ investimentos().length }}</span>
+      </div>
+
+      @if (carregando()) {
+        <div class="state">Carregando investimentos...</div>
+      } @else if (investimentos().length === 0) {
+        <div class="state">Nenhum investimento encontrado.</div>
+      } @else {
+        <div class="investment-list">
+          @for (investimento of investimentos(); track investimento.id) {
+            <button type="button" class="investment-row" [class.selected]="investimentoSelecionado()?.id === investimento.id" (click)="selecionarInvestimento(investimento)">
+              <span class="investment-copy"><strong>{{ investimento.nomeProduto }}</strong><small>{{ investimento.usuarioNome }} · {{ investimento.usuarioEmail }}</small></span>
+              <span class="investment-value"><strong>{{ formatarMoeda(investimento.valorAtual) }}</strong><small>{{ investimento.bloqueado ? "Bloqueado" : "Livre" }}</small></span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="panel management-panel">
+      @if (!investimentoSelecionado()) {
+        <div class="state">Selecione um investimento para consultar os bloqueios.</div>
+      } @else {
+        @if (investimentoSelecionado(); as investimento) {
+          <div class="panel-heading">
+            <div><span class="section-kicker">INVESTIMENTO SELECIONADO</span><h2>{{ investimento.nomeProduto }}</h2><p>{{ investimento.usuarioNome }} · Valor atual {{ formatarMoeda(investimento.valorAtual) }}</p></div>
+            @if (!mostrarFormulario) { <button type="button" class="primary-button" (click)="novoBloqueio()">Criar bloqueio</button> }
+          </div>
+        }
+
+        @if (carregandoBloqueios()) {
+          <div class="state">Carregando bloqueios e histórico...</div>
+        } @else {
+          <div class="block-list">
+            @if (bloqueios().length === 0) { <p class="muted-copy">Nenhum bloqueio registrado para este investimento.</p> }
+            @for (bloqueio of bloqueios(); track bloqueio.id) {
+              <article class="block-card" [class.inactive]="bloqueio.status === 'DESBLOQUEADO'">
+                <div class="block-topline"><strong>{{ bloqueio.numeroProcesso }}</strong><span class="status-badge" [class.inactive-badge]="bloqueio.status === 'DESBLOQUEADO'">{{ bloqueio.status === 'ATIVO' ? 'Ativo' : 'Desbloqueado' }}</span></div>
+                <p>{{ bloqueio.orgaoEmissor }} · {{ bloqueio.motivo }}</p>
+                <div class="block-meta"><span>Valor: <strong>{{ formatarMoeda(bloqueio.valorBloqueado) }}</strong></span><span>Criado em {{ formatarData(bloqueio.dataBloqueio) }}</span></div>
+                @if (bloqueio.observacao) { <small>{{ bloqueio.observacao }}</small> }
+                @if (bloqueio.status === 'ATIVO') {
+                  <div class="block-actions"><button type="button" class="secondary-button" (click)="editarBloqueio(bloqueio)">Atualizar</button><button type="button" class="danger-button" (click)="pedirDesbloqueio(bloqueio)">Desbloquear</button></div>
+                }
+              </article>
+            }
+          </div>
+
+          @if (mostrarFormulario) {
+            <form class="block-form" (ngSubmit)="salvarBloqueio()">
+              <div class="form-heading"><div><span class="section-kicker">{{ bloqueioEmEdicao() ? 'ATUALIZAÇÃO' : 'NOVO REGISTRO' }}</span><h3>{{ bloqueioEmEdicao() ? 'Atualizar bloqueio' : 'Criar bloqueio judicial' }}</h3></div><button type="button" class="text-button" (click)="cancelarFormulario()">Cancelar</button></div>
+              <div class="form-grid">
+                <label>Número do processo<input name="processo" [(ngModel)]="form.numeroProcesso" placeholder="0001234-56.2026.8.26.0001" /></label>
+                <label>Órgão emissor<input name="orgao" [(ngModel)]="form.orgaoEmissor" placeholder="TJ-SP" /></label>
+                <label>Motivo<input name="motivo" [(ngModel)]="form.motivo" placeholder="Ordem judicial" /></label>
+                <label>Valor bloqueado<input name="valor" type="number" min="0.01" step="0.01" [(ngModel)]="form.valorBloqueado" /></label>
+                <label class="wide">Observação<textarea name="observacao" rows="2" [(ngModel)]="form.observacao" placeholder="Informações adicionais"></textarea></label>
+              </div>
+              <button type="submit" class="primary-button" [disabled]="salvando() || !formularioValido()">{{ salvando() ? 'Salvando...' : 'Salvar bloqueio' }}</button>
+            </form>
+          }
+
+          <div class="history-section">
+            <div class="panel-heading"><div><span class="section-kicker">RASTREABILIDADE</span><h3>Histórico do bloqueio</h3></div><span class="count">{{ historico().length }}</span></div>
+            @if (historico().length === 0) { <p class="muted-copy">Nenhuma alteração registrada.</p> }
+            @for (evento of historico(); track evento.id) {
+              <div class="history-row"><div><strong>{{ textoAcao(evento.acao) }}</strong><small>{{ evento.usuarioExecutorNome }} · {{ formatarDataHora(evento.dataEvento) }}</small></div><span>{{ formatarMoeda(evento.valorBloqueado) }}</span></div>
+            }
+          </div>
+        }
+      }
+    </section>
+  </div>
+</main>

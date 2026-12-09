@@ -30,12 +30,36 @@ export const routes: Routes = [
           import("./pages/produtos/detalhe/produto-detalhe.component").then((m) => m.ProdutoDetalheComponent),
       },
       {
+        path: "contratacao/:produtoId",
+        loadComponent: () =>
+          import("./pages/contratacao/contratacao.component").then((m) => m.ContratacaoComponent),
+      },
+      {
+        path: "resgate/:investimentoId",
+        loadComponent: () => import("./pages/resgate/resgate.component").then((m) => m.ResgateComponent),
+      },
+      {
+        path: "resgates",
+        loadComponent: () =>
+          import("./pages/resgates-disponiveis/resgates-disponiveis.component").then(
+            (m) => m.ResgatesDisponiveisComponent,
+          ),
+      },
+      {
         path: "simulador",
         loadComponent: () => import("./pages/simulador/simulador.component").then((m) => m.SimuladorComponent),
       },
       {
         path: "simulacoes",
         loadComponent: () => import("./pages/simulacoes/simulacoes.component").then((m) => m.SimulacoesComponent),
+      },
+      {
+        path: "investimentos",
+        loadComponent: () => import("./pages/investimentos/investimentos.component").then((m) => m.InvestimentosComponent),
+      },
+      {
+        path: "carteira",
+        loadComponent: () => import("./pages/carteira/carteira.component").then((m) => m.CarteiraComponent),
       },
       {
         path: "perfil",
@@ -60,6 +84,12 @@ export const routes: Routes = [
           import("./pages/admin/regras-financeiras/admin-regras-financeiras.component").then(
             (m) => m.AdminRegrasFinanceirasComponent,
           ),
+      },
+      {
+        path: "admin/bloqueios",
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import("./pages/admin/bloqueios/admin-bloqueios.component").then((m) => m.AdminBloqueiosComponent),
       },
     ],
   },

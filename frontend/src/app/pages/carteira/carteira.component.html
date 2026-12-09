@@ -1,0 +1,140 @@
+<main class="carteira-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">VISÃO DA CARTEIRA</span>
+      <h1>Minha carteira</h1>
+      <p>Acompanhe saldo, investimentos, distribuição e evolução do seu patrimônio.</p>
+    </div>
+    <button type="button" class="secondary-button" (click)="carregar()" [disabled]="carregando()">
+      {{ carregando() ? "Atualizando..." : "Atualizar carteira" }}
+    </button>
+  </header>
+
+  @if (erroResumo(); as erro) {
+    <section class="status error-status">
+      <strong>Carteira indisponível</strong>
+      <span>{{ erro }}</span>
+      <button type="button" class="inline-action" (click)="carregar()">Tentar novamente</button>
+    </section>
+  } @else if (carregando()) {
+    <section class="status"><span>Carregando o resumo da carteira...</span></section>
+  } @else if (resumo(); as carteira) {
+    <section class="stats-grid" aria-label="Resumo financeiro">
+      <article class="stat-card highlight">
+        <span>Patrimônio total</span>
+        <strong>{{ carteira.saldoTotal | currency: "BRL" }}</strong>
+        <small>Saldo disponível + investimentos atuais</small>
+      </article>
+      <article class="stat-card">
+        <span>Saldo disponível</span>
+        <strong>{{ carteira.saldoDisponivel | currency: "BRL" }}</strong>
+        <small>Disponível para novas operações</small>
+      </article>
+      <article class="stat-card">
+        <span>Investido atualmente</span>
+        <strong>{{ carteira.totalInvestidoAtual | currency: "BRL" }}</strong>
+        <small>{{ carteira.quantidadeInvestimentos }} investimento(s) ativo(s)</small>
+      </article>
+      <article class="stat-card">
+        <span>Valor bloqueado</span>
+        <strong>{{ carteira.totalBloqueado | currency: "BRL" }}</strong>
+        <small>{{ carteira.temInvestimentoBloqueado ? "Há bloqueio judicial ativo" : "Nenhum bloqueio ativo" }}</small>
+      </article>
+      <article class="stat-card">
+        <span>Rentabilidade acumulada</span>
+        <strong [class.positive]="carteira.rentabilidadeTotal >= 0" [class.negative]="carteira.rentabilidadeTotal < 0">
+          {{ carteira.rentabilidadeTotal | number: "1.2-2" }}%
+        </strong>
+        <small>Sobre o valor aplicado</small>
+      </article>
+    </section>
+
+    @if (carteiraVazia()) {
+      <section class="empty-state">
+        <span class="empty-icon" aria-hidden="true">∿</span>
+        <h2>Sua carteira ainda está vazia</h2>
+        <p>Explore os produtos financeiros para fazer seu primeiro investimento.</p>
+        <a routerLink="/produtos" class="primary-button">Explorar produtos</a>
+      </section>
+    }
+  }
+
+  <section class="content-grid">
+    <article class="panel distribution-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">ALOCAÇÃO</span>
+          <h2>Distribuição por tipo</h2>
+        </div>
+        <span class="panel-caption">Valores atuais</span>
+      </div>
+      @if (erroDistribuicao(); as erro) {
+        <p class="muted-copy">{{ erro }}</p>
+      } @else if (tiposComValor().length === 0) {
+        <p class="muted-copy">Ainda não há investimentos para distribuir.</p>
+      } @else {
+        <div class="distribution-list">
+          @for (item of tiposComValor(); track item.tipoProduto) {
+            <div class="distribution-item">
+              <div class="distribution-label">
+                <span><i [class]="'type-dot type-' + item.tipoProduto.toLowerCase()"></i>{{ nomeTipo(item.tipoProduto) }}</span>
+                <strong>{{ item.valorTotal | currency: "BRL" }}</strong>
+              </div>
+              <div class="distribution-track"><span [style.width]="larguraDistribuicao(item.valorTotal)"></span></div>
+              <small>{{ item.percentualCarteira | number: "1.2-2" }}% da carteira · {{ item.quantidadeInvestimentos }} investimento(s)</small>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel evolution-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">HISTÓRICO</span>
+          <h2>Evolução da carteira</h2>
+        </div>
+        <span class="panel-caption">Por mês</span>
+      </div>
+      @if (erroEvolucao(); as erro) {
+        <p class="muted-copy">{{ erro }}</p>
+      } @else if (evolucao().length === 0) {
+        <p class="muted-copy">Ainda não há movimentações suficientes para exibir a evolução.</p>
+      } @else {
+        <div class="evolution-chart" aria-label="Gráfico de evolução mensal">
+          @for (item of evolucao(); track item.mes) {
+            <div class="evolution-column">
+              <div class="evolution-value">{{ item.saldoTotal | currency: "BRL": "symbol": "1.0-0" }}</div>
+              <div class="evolution-bar-area"><span [style.height]="alturaEvolucao(item.saldoTotal)"></span></div>
+              <small>{{ item.mes }}</small>
+            </div>
+          }
+        </div>
+        <p class="chart-note">Evolução calculada a partir do histórico de movimentações da sua conta.</p>
+      }
+    </article>
+  </section>
+
+  <section class="panel alerts-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-kicker">ATENÇÃO</span>
+        <h2>Alertas da carteira</h2>
+      </div>
+    </div>
+    @if (erroAlertas(); as erro) {
+      <p class="muted-copy">{{ erro }}</p>
+    } @else if (!alertas()?.possuiAlertaBloqueio && !alertas()?.possuiAlertaVencimento) {
+      <p class="clear-alert">Nenhum alerta relevante no momento.</p>
+    } @else {
+      <div class="alert-list">
+        @if (alertas()?.possuiAlertaBloqueio) {
+          <div class="alert-item danger"><span>!</span><p><strong>Bloqueio judicial ativo</strong>Você possui {{ alertas()?.investimentosBloqueados }} investimento(s) com bloqueio judicial.</p></div>
+        }
+        @if (alertas()?.possuiAlertaVencimento) {
+          <div class="alert-item warning"><span>!</span><p><strong>Vencimento próximo</strong>{{ alertas()?.investimentosVencendoEmBreve }} investimento(s) vencem nos próximos dias.</p></div>
+        }
+      </div>
+    }
+  </section>
+</main>
