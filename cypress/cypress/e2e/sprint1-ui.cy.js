@@ -1,4 +1,6 @@
 const API = "**/api/v1";
+const NOTIFICATIONS_PAGE_URL = /\/api\/v1\/notificacoes(?:\?.*)?$/;
+const NOTIFICATIONS_UNREAD_URL = /\/api\/v1\/notificacoes\/nao-lidas\/count(?:\?.*)?$/;
 
 const investor = {
   id: "investor-qa-001",
@@ -47,10 +49,32 @@ function tokenFor(user) {
 }
 
 function visitWithUser(path, user) {
+  stubHeader();
   cy.visit(path, {
     onBeforeLoad(win) {
       win.localStorage.setItem("access_token", tokenFor(user));
     },
+  });
+}
+
+function stubHeader(saldoDisponivel = 2100) {
+  cy.intercept("GET", `${API}/saldo`, {
+    statusCode: 200,
+    body: { saldoDisponivel },
+  });
+  cy.intercept("GET", NOTIFICATIONS_PAGE_URL, {
+    statusCode: 200,
+    body: {
+      content: [],
+      totalElements: 0,
+      totalPages: 0,
+      number: 0,
+      size: 5,
+    },
+  });
+  cy.intercept("GET", NOTIFICATIONS_UNREAD_URL, {
+    statusCode: 200,
+    body: { quantidade: 0 },
   });
 }
 
@@ -88,6 +112,7 @@ describe("RendUP — Sprint 1 — E2E de interface (API simulada)", () => {
 
   it("CT-UI-002 / US-008 — autentica investidor, abre o dashboard e acessa o próprio perfil", () => {
     const accessToken = tokenFor(investor);
+    stubHeader();
     cy.intercept("POST", `${API}/auth/login`, {
       statusCode: 200,
       body: { accessToken, tipo: "Bearer", usuario: investor, expiresIn: 3600 },
