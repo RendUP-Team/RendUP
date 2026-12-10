@@ -28,4 +28,8 @@ export class SidebarComponent {
   get podeGerenciarRegrasFinanceiras(): boolean {
     return this.usuario()?.permissoes?.includes("REGRA_FINANCEIRA_GERIR") === true;
   }
+
+  get podeExecutarReconciliacao(): boolean {
+    return this.usuario()?.permissoes?.includes("RECONCILIACAO_EXECUTAR") === true;
+  }
 }

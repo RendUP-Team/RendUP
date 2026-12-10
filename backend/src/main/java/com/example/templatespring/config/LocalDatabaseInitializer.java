@@ -54,12 +54,15 @@ public class LocalDatabaseInitializer implements CommandLineRunner {
                 "BLOQUEIO_JUDICIAL_ATUALIZAR", "Atualizar bloqueio judicial");
         Permissao removerBloqueio = garantirPermissao(
                 "BLOQUEIO_JUDICIAL_REMOVER", "Desbloquear investimento judicialmente");
+        Permissao executarReconciliacao = garantirPermissao(
+                "RECONCILIACAO_EXECUTAR", "Executar reconciliação de saldos e investimentos");
         cargoAdmin.getPermissoes().add(gerirProdutos);
         cargoAdmin.getPermissoes().add(gerirRegrasFinanceiras);
         cargoAdmin.getPermissoes().add(visualizarTodosInvestimentos);
         cargoAdmin.getPermissoes().add(criarBloqueio);
         cargoAdmin.getPermissoes().add(atualizarBloqueio);
         cargoAdmin.getPermissoes().add(removerBloqueio);
+        cargoAdmin.getPermissoes().add(executarReconciliacao);
         cargoRepository.save(cargoAdmin);
         garantirUsuarioAdmin(cargoAdmin);
         garantirProdutosParaDemonstracao();

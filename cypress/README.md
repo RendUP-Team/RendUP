@@ -1,8 +1,25 @@
-# Testes da Release 2 — Sprints 1, 2 e 3
+# Testes automatizados do RendUP — Releases 2 e 3
 
 Esta pasta reúne os testes automatizados do RendUP. Ela mantém os testes criados na Sprint 1 e também contém os novos testes da Release 2, feitos com Cypress e Cucumber.
 
 Os testes apenas verificam o comportamento do sistema. Eles não alteram os arquivos da aplicação dentro de `src/`.
+
+## Testes da Release 3 — Sprint 4
+
+
+US-028: tratar falhas de dependências externas, em `falhas-dependencias.feature`.
+
+US-029: notificar eventos relevantes da jornada, em `notificacoes.feature`.
+
+US-030: visualizar resumo e evolução da carteira, em `carteira.feature`.
+
+US-031: consultar investimentos e movimentações, em `investimentos-movimentacoes.feature`.
+
+US-032: gerenciar bloqueio judicial e histórico, em `bloqueio-judicial.feature`.
+
+US-033: reconciliar saldo, investimentos e movimentações, em `reconciliacao.feature`.
+
+Os casos CT-073 até CT-084 são testes de interface com respostas mockadas, conforme a tabela de rastreabilidade. A suíte de API contém verificações complementares das mesmas US, sem criar novos IDs de casos no plano. A regressão da release fica em `regressao-release3.feature`.
 
 ## Testes mantidos da Sprint 1
 
@@ -74,7 +91,11 @@ Também foi criado `cypress/api/sprint3-api.cy.js` para as verificações reais 
 
 `cypress/support/step_definitions/sprint3.steps.js` contém os passos, mocks e registros de evidência da Sprint 3.
 
+`cypress/support/step_definitions/sprint4.steps.js` contém os passos, mocks e registros de evidência da Sprint 4.
+
 `cypress/api/sprint2-api.cy.js` e `cypress/api/sprint3-api.cy.js` contêm os testes que fazem chamadas reais ao backend.
+
+`cypress/api/sprint4-api.cy.js` contém os testes reais de falha de dependência, notificações, carteira, investimentos, bloqueio judicial e reconciliação.
 
 `cypress.api.config.cjs` configura os testes de API.
 
@@ -124,7 +145,7 @@ cd cypress
 npm install
 ```
 
-Para executar todos os cenários Cucumber existentes, incluindo as Sprints 2 e 3:
+Para executar todos os cenários Cucumber existentes:
 
 ```bash
 npm run test:cucumber
@@ -160,6 +181,30 @@ Para executar a API da Sprint 3:
 npm run test:api:sprint3
 ```
 
+Para executar todos os cenários Cucumber da Sprint 4:
+
+```bash
+npm run test:cucumber:sprint4
+```
+
+Para executar apenas o smoke da Sprint 4:
+
+```bash
+npm run test:smoke:sprint4
+```
+
+Para executar a regressão da Sprint 4:
+
+```bash
+npm run test:regressao:sprint4
+```
+
+Para executar a API da Sprint 4:
+
+```bash
+npm run test:api:sprint4
+```
+
 Para executar os testes da Sprint 1:
 
 ```bash
@@ -180,6 +225,8 @@ Para executar a regressão da Release 2:
 ```bash
 npm run test:regressao
 ```
+
+O comando `npm run test:regressao` também inclui os cenários marcados com `@regressao` da Release 3, incluindo a Sprint 4.
 
 Para abrir o Cypress e executar os testes de forma interativa:
 
@@ -202,6 +249,8 @@ npm run test:cucumber
 npm run test:api:sprint2
 npm run test:cucumber:sprint3
 npm run test:api:sprint3
+npm run test:cucumber:sprint4
+npm run test:api:sprint4
 ```
 
 Para executar os testes da Sprint 1:
@@ -230,6 +279,13 @@ npm run test:smoke:sprint3
 npm run test:regressao:sprint3
 ```
 
+Para executar o smoke e a regressão da Sprint 4:
+
+```powershell
+npm run test:smoke:sprint4
+npm run test:regressao:sprint4
+```
+
 Para executar o teste opcional de inativação administrativa da Sprint 1, use as mesmas variáveis e rode:
 
 ```powershell
@@ -242,9 +298,13 @@ npm run test:api
 
 `@R2` e `@S3` identificam os cenários da Release 2 e da Sprint 3.
 
+`@R3` e `@S4` identificam os cenários da Release 3 e da Sprint 4.
+
 `@US-011` até `@US-015` relacionam os cenários da Sprint 2 às histórias do plano.
 
 `@US-017`, `@US-018`, `@US-019`, `@US-020`, `@US-021`, `@US-022`, `@US-023`, `@US-024`, `@US-025` e `@US-026` relacionam os cenários da Sprint 3 às histórias organizadas no Jira.
+
+`@US-028`, `@US-029`, `@US-030`, `@US-031`, `@US-032` e `@US-033` relacionam os cenários da Sprint 4 às histórias organizadas no Jira.
 
 `@smoke` identifica os cenários mais importantes para uma verificação rápida.
 
@@ -261,6 +321,9 @@ npx cypress run --config-file cypress.cucumber.config.cjs --env tags="@smoke"
 npx cypress run --config-file cypress.cucumber.config.cjs --env tags="@regressao"
 npx cypress run --config-file cypress.cucumber.config.cjs --env tags="@S3 and @smoke"
 npx cypress run --config-file cypress.cucumber.config.cjs --env tags="@S3 and @regressao"
+npx cypress run --config-file cypress.cucumber.config.cjs --env tags="@R3 and @S4"
+npx cypress run --config-file cypress.cucumber.config.cjs --env tags="@R3 and @S4 and @smoke"
+npx cypress run --config-file cypress.cucumber.config.cjs --env tags="@R3 and @S4 and @regressao"
 ```
 
 ## Onde ficam as evidências
