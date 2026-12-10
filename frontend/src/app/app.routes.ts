@@ -62,6 +62,11 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/carteira/carteira.component").then((m) => m.CarteiraComponent),
       },
       {
+        path: "notificacoes",
+        loadComponent: () =>
+          import("./pages/notificacoes/notificacoes.component").then((m) => m.NotificacoesComponent),
+      },
+      {
         path: "perfil",
         loadComponent: () => import("./pages/perfil/perfil.component").then((m) => m.PerfilComponent),
       },
@@ -90,6 +95,14 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadComponent: () =>
           import("./pages/admin/bloqueios/admin-bloqueios.component").then((m) => m.AdminBloqueiosComponent),
+      },
+      {
+        path: "admin/reconciliacoes",
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import("./pages/admin/reconciliacoes/admin-reconciliacoes.component").then(
+            (m) => m.AdminReconciliacoesComponent,
+          ),
       },
     ],
   },

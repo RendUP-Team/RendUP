@@ -1,0 +1,71 @@
+<section class="notificacoes-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">CENTRAL DE AVISOS</span>
+      <h1>Notificações</h1>
+      <p>Acompanhe os eventos relevantes da sua conta e carteira.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" (click)="carregar()" [disabled]="carregando()">Atualizar</button>
+      <button type="button" class="primary-button" (click)="marcarTodasComoLidas()" [disabled]="processando() === 'todas'">
+        Marcar todas como lidas
+      </button>
+    </div>
+  </header>
+
+  @if (erro()) {
+    <div class="feedback error" role="alert">{{ erro() }}</div>
+  }
+
+  <section class="notification-card">
+    @if (carregando() && notificacoes().length === 0) {
+      <div class="empty-state"><strong>Carregando notificações...</strong></div>
+    } @else if (notificacoes().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">✓</span>
+        <strong>Nenhuma notificação por enquanto</strong>
+        <p>Quando houver uma contratação, resgate, bloqueio ou outro evento relevante, ele aparecerá aqui.</p>
+      </div>
+    } @else {
+      @for (notificacao of notificacoes(); track notificacao.id) {
+        <article class="notification-row" [class.unread]="!notificacao.lida">
+          <div class="notification-mark" [class.failed]="notificacao.statusEntrega === 'FALHA'" aria-hidden="true">
+            {{ notificacao.tipo.charAt(0) }}
+          </div>
+          <div class="notification-body">
+            <div class="notification-heading">
+              <div>
+                <span class="notification-type">{{ tipoLabel(notificacao.tipo) }}</span>
+                <h2>{{ notificacao.titulo }}</h2>
+              </div>
+              <time>{{ formatarData(notificacao.criadaEm) }}</time>
+            </div>
+            <p>{{ notificacao.mensagem }}</p>
+            <div class="notification-meta">
+              <span [class.status-failed]="notificacao.statusEntrega === 'FALHA'">{{ statusLabel(notificacao) }}</span>
+              <span>{{ notificacao.lida ? "Lida" : "Não lida" }}</span>
+              <span>{{ notificacao.tentativas }} tentativa(s)</span>
+            </div>
+            @if (notificacao.erroEntrega) {
+              <div class="delivery-error">{{ notificacao.erroEntrega }}</div>
+            }
+          </div>
+          <div class="notification-actions">
+            @if (!notificacao.lida) {
+              <button type="button" (click)="marcarComoLida(notificacao)" [disabled]="processando() === notificacao.id">
+                Marcar como lida
+              </button>
+            }
+            @if (notificacao.statusEntrega === 'FALHA') {
+              <button type="button" class="retry-button" (click)="reenviar(notificacao)" [disabled]="processando() === notificacao.id">
+                Tentar novamente
+              </button>
+            }
+          </div>
+        </article>
+      }
+    }
+  </section>
+
+  <a class="back-button" routerLink="/dashboard">Voltar ao dashboard</a>
+</section>

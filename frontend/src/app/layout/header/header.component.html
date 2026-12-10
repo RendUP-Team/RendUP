@@ -19,6 +19,60 @@
       </div>
     }
 
+    <div class="notification-menu">
+      <button
+        type="button"
+        class="notification-trigger"
+        aria-label="Abrir notificações"
+        [attr.aria-expanded]="notificacoesAbertas()"
+        (click)="toggleNotificacoes()"
+      >
+        <svg class="notification-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+        @if (notificacoesNaoLidas() > 0) {
+          <span class="notification-count">{{ notificacoesNaoLidas() > 9 ? "9+" : notificacoesNaoLidas() }}</span>
+        }
+      </button>
+
+      @if (notificacoesAbertas()) {
+        <div class="notification-dropdown" role="dialog" aria-label="Notificações recentes">
+          <div class="notification-dropdown-header">
+            <div>
+              <strong>Notificações</strong>
+              <span>{{ notificacoesNaoLidas() }} não lida(s)</span>
+            </div>
+            <button type="button" class="mark-all-button" (click)="marcarTodasComoLidas()">Marcar lidas</button>
+          </div>
+          @if (carregandoNotificacoes()) {
+            <div class="notification-dropdown-empty">Carregando avisos...</div>
+          } @else if (erroNotificacoes()) {
+            <div class="notification-dropdown-empty error">{{ erroNotificacoes() }}</div>
+          } @else if (notificacoes().length === 0) {
+            <div class="notification-dropdown-empty">Nenhum evento relevante por enquanto.</div>
+          } @else {
+            <div class="notification-dropdown-list">
+              @for (notificacao of notificacoes(); track notificacao.id) {
+                <article class="notification-preview" [class.unread]="!notificacao.lida">
+                  <button type="button" class="notification-preview-content" (click)="marcarNotificacaoComoLida(notificacao)">
+                    <span class="notification-preview-type">{{ tipoNotificacaoLabel(notificacao.tipo) }}</span>
+                    <strong>{{ notificacao.titulo }}</strong>
+                    <span>{{ notificacao.mensagem }}</span>
+                    <small>{{ formatarDataNotificacao(notificacao.criadaEm) }}</small>
+                  </button>
+                  @if (notificacao.statusEntrega === "FALHA") {
+                    <button type="button" class="retry-notification" (click)="reenviarNotificacao(notificacao)">Tentar novamente</button>
+                  }
+                </article>
+              }
+            </div>
+          }
+          <a routerLink="/notificacoes" class="all-notifications-link" (click)="fecharNotificacoes()">Ver todas as notificações</a>
+        </div>
+      }
+    </div>
+
     <div class="profile-menu">
       <button
         type="button"

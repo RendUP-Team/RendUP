@@ -8,6 +8,8 @@ import { AuthState } from "../../core/state/auth.state";
 import { SaldoState } from "../../core/state/saldo.state";
 import { DepositarModalComponent } from "../../shared/components/depositar-modal/depositar-modal.component";
 import { SaldoService } from "../../services/saldo.service";
+import { NotificacaoService } from "../../services/notificacao.service";
+import type { Notificacao } from "../../models/notificacao.models";
 
 @Component({
   selector: "app-header",
@@ -22,6 +24,7 @@ export class HeaderComponent implements OnInit {
   private readonly saldoService = inject(SaldoService);
   private readonly saldoState = inject(SaldoState);
   private readonly router = inject(Router);
+  private readonly notificacaoService = inject(NotificacaoService);
 
   readonly usuario = this.authState.usuario;
   readonly saldoDisponivel = this.saldoState.saldoDisponivel;
@@ -30,9 +33,15 @@ export class HeaderComponent implements OnInit {
   readonly depositoAberto = signal(false);
   readonly depositando = signal(false);
   readonly erroDeposito = signal<string | null>(null);
+  readonly notificacoes = signal<Notificacao[]>([]);
+  readonly notificacoesNaoLidas = signal(0);
+  readonly notificacoesAbertas = signal(false);
+  readonly carregandoNotificacoes = signal(false);
+  readonly erroNotificacoes = signal<string | null>(null);
 
   ngOnInit(): void {
     if (this.ehInvestidor()) this.recarregarSaldo();
+    this.carregarNotificacoes();
   }
 
   ehInvestidor(): boolean {
@@ -95,13 +104,84 @@ export class HeaderComponent implements OnInit {
     this.menuAberto.update((aberto) => !aberto);
   }
 
+  toggleNotificacoes(): void {
+    this.notificacoesAbertas.update((aberto) => !aberto);
+    if (this.notificacoesAbertas()) this.carregarNotificacoes();
+  }
+
+  carregarNotificacoes(): void {
+    if (!this.usuario()) return;
+    this.carregandoNotificacoes.set(true);
+    this.erroNotificacoes.set(null);
+    this.notificacaoService
+      .listar(0, 5)
+      .pipe(finalize(() => this.carregandoNotificacoes.set(false)))
+      .subscribe({
+        next: (pagina) => this.notificacoes.set(pagina.content ?? []),
+        error: (err) => this.erroNotificacoes.set(String(err?.error?.erro ?? "Não foi possível carregar os avisos.")),
+      });
+    this.notificacaoService.contarNaoLidas().subscribe({
+      next: (resposta) => this.notificacoesNaoLidas.set(resposta.quantidade),
+      error: () => this.notificacoesNaoLidas.set(0),
+    });
+  }
+
+  marcarNotificacaoComoLida(notificacao: Notificacao): void {
+    if (notificacao.lida) return;
+    this.notificacaoService.marcarComoLida(notificacao.id).subscribe({
+      next: (atualizada) => {
+        this.substituirNotificacao(atualizada);
+        this.notificacoesNaoLidas.update((quantidade) => Math.max(0, quantidade - 1));
+      },
+    });
+  }
+
+  marcarTodasComoLidas(): void {
+    this.notificacaoService.marcarTodasComoLidas().subscribe({
+      next: () => {
+        this.notificacoes.update((itens) => itens.map((item) => ({ ...item, lida: true })));
+        this.notificacoesNaoLidas.set(0);
+      },
+    });
+  }
+
+  reenviarNotificacao(notificacao: Notificacao): void {
+    this.notificacaoService.reenviar(notificacao.id).subscribe({
+      next: (atualizada) => this.substituirNotificacao(atualizada),
+    });
+  }
+
+  tipoNotificacaoLabel(tipo: Notificacao["tipo"]): string {
+    return {
+      CONTRATACAO: "Contratação",
+      VALORIZACAO: "Valorização",
+      VENCIMENTO: "Vencimento",
+      RESGATE: "Resgate",
+      FALHA: "Falha",
+      BLOQUEIO: "Bloqueio",
+      DESBLOQUEIO: "Desbloqueio",
+    }[tipo];
+  }
+
+  formatarDataNotificacao(data: string): string {
+    return new Date(data).toLocaleString("pt-BR");
+  }
+
   fecharMenu(): void {
     this.menuAberto.set(false);
+  }
+
+  fecharNotificacoes(): void {
+    this.notificacoesAbertas.set(false);
   }
 
   sair(): void {
     this.fecharMenu();
     this.authService.logout();
     this.router.navigateByUrl("/login");
+  }
+
+  private substituirNotificacao(atualizada: Notificacao): void {
+    this.notificacoes.update((itens) => itens.map((item) => (item.id === atualizada.id ? atualizada : item)));
   }
 }
