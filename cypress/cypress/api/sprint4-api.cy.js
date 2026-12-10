@@ -133,7 +133,11 @@ describe("RendUP — Sprint 4 — API real", () => {
     createInvestment(({ token, investmentId }) => withToken("GET", "/api/v1/notificacoes?page=0&size=20", token).then((response) => {
       expect(response.status).to.equal(200);
       expect(response.body.content).to.be.an("array");
-      const notification = response.body.content.find((item) => item.chaveEvento?.includes(investmentId));
+      const notification = response.body.content.find(
+        (item) =>
+          item.tipo === "CONTRATACAO" &&
+          item.chaveEvento === `CONTRATACAO:${investmentId}`,
+      );
       expect(notification, "notificação da contratação").to.exist;
       expect(notification.tipo).to.equal("CONTRATACAO");
       expect(notification.mensagem).not.to.match(/senha|bearer|access_token/i);
