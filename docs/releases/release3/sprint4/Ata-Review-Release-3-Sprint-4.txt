@@ -1,0 +1,72 @@
+ATA DE SPRINT REVIEW — RENDUP
+
+Sprint nº: 4
+Release: 3
+Data: 10/12/2026
+Participantes: José Lucas (SM), Zeton (PO/DevOps) e Alissom Silva (QA)
+
+
+1) META DA SPRINT
+
+Ampliar a plataforma para uma operação financeira resiliente e rastreável, permitindo que investidores acompanhem sua carteira, investimentos, movimentações e notificações, enquanto administradores gerenciam bloqueios judiciais e executam reconciliações com segurança, preservando dados consistentes mesmo diante de falhas externas.
+
+O Burndown da Sprint 4 registra 36 pontos concluídos e 0 pontos restantes.
+
+2) ITENS DEMONSTRADOS
+
+US-028 — Tratar falhas de dependências externas
+Situação: implementação e cenários funcionais registrados.
+Evidência: os CT-073 e CT-074 passaram. O projeto contém tratamento de falhas, timeout, tentativas e fallback para dependências como catálogo e assistente de IA.
+Limite: os cenários de interface usam respostas simuladas. Não há resultado da suíte de API desta US nem medição real de timeout.
+Aceite do PO: aceita na Review de 10/12/2026.
+
+US-029 — Notificar eventos relevantes da jornada
+Situação: caixa de notificações interna implementada; o canal externo ainda não foi decidido.
+Evidência: os CT-075 e CT-076 passaram. O código persiste notificações ligadas ao usuário e a uma chave de evento, permite listar e marcar como lida. Geram notificação: contratação, resgate, valorização, falha de operação, bloqueio e desbloqueio.
+Limite: não há integração com e-mail, push ou SMS. O reenvio só muda o status para ENTREGUE no banco. O tipo VENCIMENTO existe, mas nenhum evento de vencimento gera notificação.
+Aceite do PO: aceita na Review de 10/12/2026.
+
+US-030 — Visualizar resumo e evolução da carteira
+Situação: consultas de resumo, evolução, distribuição e alertas implementadas.
+Evidência: os CT-077 e CT-078 passaram. Há endpoints e componentes para resumo da carteira, evolução mensal, distribuição por tipo e alertas de bloqueio/vencimento.
+Limite: o valor atual projetado usa a taxa contratada e a evolução mensal deriva das movimentações. Não há consulta a cotação de mercado, então esses valores devem aparecer como projeção.
+Aceite do PO: aceita na Review de 10/12/2026.
+
+US-031 — Consultar investimentos e movimentações
+Situação: consultas paginadas, filtros, detalhe e movimentações implementados.
+Evidência: os CT-079 e CT-080 passaram. O backend contém rotas para listar investimentos, consultar detalhe e movimentações, além de rota administrativa específica com permissão própria.
+Limite: a suíte de API desta US existe, mas não tem resultado registrado. O isolamento entre usuários ainda precisa ser testado no backend real.
+Aceite do PO: aceita na Review de 10/12/2026.
+
+US-032 — Gerenciar bloqueio judicial e histórico
+Situação: operações administrativas e trilha histórica implementadas.
+Evidência: os CT-081 e CT-082 passaram. O backend contém criação, atualização, desbloqueio e consulta de histórico, com permissões específicas para cada operação. O bloqueio também é considerado nas operações financeiras relacionadas.
+Limite: falta rodar o teste de API com credencial de administrador e testar os casos de acesso negado e de cancelamento.
+Aceite do PO: aceita na Review de 10/12/2026.
+
+US-033 — Reconciliar saldo, investimentos e movimentações
+Situação: execução e histórico da reconciliação implementados.
+Evidência: os CT-083 e CT-084 passaram. O serviço compara valores derivados das movimentações com os estados registrados, grava a execução e as divergências e informa que nenhuma correção automática foi aplicada.
+Limite: o teste de API da reconciliação não tem resultado registrado. A reconciliação roda quando o administrador pede; não há agendamento automático.
+Aceite do PO: aceita na Review de 10/12/2026.
+
+3) RESULTADOS DOS TESTES E INTEGRAÇÃO
+
+Casos funcionais da Sprint 4: 12 planejados, 12 automatizados e 12 executados; 12 aprovados e 0 falhas (CT-073 a CT-084), conforme o Plano de Teste.
+
+Regressão adicional da Release 3: o relatório Cucumber contém CT-REG-004, CT-REG-005 e CT-REG-006 aprovados. O arquivo de relatório registra 15 cenários aprovados, 122 passos aprovados e nenhuma falha.
+
+Os testes de interface Cypress/Cucumber usam cy.intercept() para simular respostas da API. A suíte cypress/api/sprint4-api.cy.js está presente para chamadas ao backend real.
+Merges na main: US-028 — PR #27 (03/12); US-031 — PR #28 (03/12); US-032 — PR #29 (06/12); US-030 — PR #30 (06/12); US-029 — PR #31 (09/12); US-033 — PR #33 (09/12).
+
+4) DECISÕES E PENDÊNCIAS PARA O ACEITE DO PO
+
+Manter a notificação como caixa interna até o canal externo ser definido. Enquanto isso, o reenvio não conta como entrega externa.
+
+Definir e documentar se a evolução da carteira representa saldo derivado de movimentações, projeção pela taxa contratada ou valor observado de mercado. A fonte e a limitação devem ficar visíveis.
+
+Tratar a chave privada JWT versionada no repositório como pendência crítica de segurança: retirar do Git, rotacionar o par e carregar o novo segredo por configuração externa segura.
+
+5) CONCLUSÃO
+
+As seis histórias estão implementadas e integradas na main. Os doze casos CT-073 a CT-084 e os três de regressão passaram. O PO aceitou as seis histórias.
