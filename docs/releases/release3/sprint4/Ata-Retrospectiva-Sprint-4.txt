@@ -1,0 +1,53 @@
+RETROSPECTIVA 04 — SPRINT 4
+
+Projeto: RendUP — Sistema de Investimentos
+Release: 3
+Sprint: 4
+Período: 01/12/2026 a 10/12/2026
+Data da cerimônia: 10/12/2026
+
+Equipe e papéis:
+José Lucas — Scrum Master (SM)
+Zeton — Product Owner / DevOps (PO/DevOps)
+Alissom Silva — Quality Assurance (QA)
+
+
+1. O QUE FOI BOM?
+
+O Burndown da Sprint 4 fecha com 36 pontos concluídos e 0 pontos restantes, e o PO aceitou as seis histórias na Review.
+
+Os doze casos funcionais da Sprint 4, CT-073 a CT-084, aparecem como aprovados no Plano de Teste. O relatório Cucumber incluído no repositório registra também três cenários adicionais de regressão da Release 3 (CT-REG-004 a CT-REG-006). No total, esse relatório contém 15 cenários aprovados, 122 passos aprovados e nenhuma falha.
+
+As seis histórias planejadas (US-028 a US-033) foram implementadas no backend e no frontend, cada uma com seus testes Cypress. Todas entraram na main por Pull Request: US-028 (PR #27), US-031 (PR #28), US-032 (PR #29), US-030 (PR #30), US-029 (PR #31) e US-033 (PR #33).
+
+A plataforma ganhou serviços e telas para carteira, investimentos e movimentações, notificações, bloqueios judiciais com histórico e reconciliação. A reconciliação registra a execução e as divergências, sem aplicar correção automática.
+
+2. O QUE PODE SER MELHORADO?
+
+A chave privada usada para assinar JWT continua versionada em backend/src/main/resources/certs/private.pem. O application.yml ainda referencia a chave pelo classpath. O problema já tinha sido apontado na Sprint 3 e continua sem solução. Precisa ser resolvido antes de qualquer implantação que exponha o sistema.
+
+A suíte Cypress de interface usa respostas simuladas por cy.intercept(). Existe uma suíte separada de API real em cypress/api/sprint4-api.cy.js, mas não há resultado registrado da execução. Dois cenários administrativos dessa suíte dependem de credenciais configuradas e são ignorados quando elas não estão disponíveis.
+
+A US-029 está implementada como caixa de notificações interna. O código guarda os eventos e permite nova tentativa, mas não há canal externo de entrega. O reenvio só marca a notificação como entregue no banco. O canal já aparecia como decisão pendente no Sprint Planning. O tipo de notificação de vencimento existe, mas nenhum evento o gera.
+
+A evolução da carteira é calculada a partir das movimentações registradas, e o valor atual projetado usa a taxa contratada. O código não consulta cotação de mercado. A tela e a documentação precisam deixar claro que esses números são projeções, e a equipe deve validar o cálculo com cenários de referência.
+
+Das ações da Sprint 3, a integração por Pull Request foi seguida, mas só a US-028 e a US-031 entraram até 03/12. Os testes Cypress das seis histórias chegaram todos juntos no PR #33, no último dia. Não há documento de contratos de API, e a demonstração parcial de 04/12 não foi registrada. As Dailies também não têm registro.
+
+3. AÇÕES PARA A PRÓXIMA SPRINT
+
+1. Retirar a chave privada JWT do controle de versão, gerar um novo par de chaves e carregar os segredos por configuração externa segura. Responsáveis propostos: Zeton (PO/DevOps) e equipe de desenvolvimento. Prazo: antes de nova implantação ou exposição do ambiente.
+
+2. Executar e arquivar a suíte de API da Sprint 4 contra backend e PostgreSQL reais, incluindo os cenários administrativos com credenciais de teste controladas, autorização por perfil e isolamento entre usuários. Responsáveis propostos: Alissom (QA) e equipe de desenvolvimento. Prazo: antes do aceite técnico da Release 3.
+
+3. Definir o canal de entrega de notificações e o comportamento de falha, retentativa e idempotência. A retentativa só deve ser marcada como entregue quando houver confirmação compatível com o canal adotado. Responsáveis propostos: Zeton (PO) e equipe de desenvolvimento. Prazo: refinamento da próxima sprint.
+
+4. Documentar e validar a metodologia da evolução da carteira, com cenários de referência e indicação explícita de dados observados, estimados ou projetados. Responsáveis propostos: Zeton (PO), Alissom (QA) e equipe de desenvolvimento. Prazo: antes de usar os valores como base de decisão real.
+
+5. Manter evidências breves das Dailies, da demonstração parcial, das mudanças de escopo e dos impedimentos. Responsável proposto: José Lucas (SM). Prazo: ao longo de toda a próxima sprint.
+
+4. RESULTADO ESPERADO
+
+Manter o ritmo de entrega e a cobertura de testes de interface da Sprint 4 e passar a registrar também o resultado dos testes de API. Resolver primeiro a chave privada versionada e depois as decisões sobre notificações e evolução da carteira. Registrar as Dailies, as demonstrações e as execuções do pipeline.
+
+A Sprint 4 concluiu 36 pontos no Burndown, e a média de pontos concluídos das quatro Sprints passa a 49,25. Esse número entra no planejamento da próxima Sprint junto com a capacidade da equipe.
