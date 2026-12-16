@@ -33,6 +33,10 @@
       placeholder="0,00"
       [ngModel]="valor()"
       (ngModelChange)="valor.set($event)"
+      required
+      aria-required="true"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="erro() ? 'deposito-valor-error' : null"
     />
 
     @if (valor(); as valorInformado) {
@@ -43,7 +47,7 @@
     }
 
     @if (erro(); as mensagem) {
-      <p class="modal-error" role="alert">{{ mensagem }}</p>
+      <p id="deposito-valor-error" class="modal-error" role="alert">{{ mensagem }}</p>
     }
 
     <div class="modal-actions">

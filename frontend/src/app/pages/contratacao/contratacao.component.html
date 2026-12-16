@@ -65,8 +65,8 @@
         <h2>Informe o valor</h2>
         <p class="muted">Seu saldo disponível: <strong>{{ formatarMoeda(saldoDisponivel()) }}</strong></p>
         <label for="valor">Valor da aplicação</label>
-        <input id="valor" type="number" min="0.01" step="0.01" [(ngModel)]="valor" />
-        <span class="hint">Mínimo: {{ formatarMoeda(item.valorMinimo) }}</span>
+        <input id="valor" type="number" min="0.01" step="0.01" [(ngModel)]="valor" aria-required="true" aria-describedby="contratacao-valor-hint" />
+        <span id="contratacao-valor-hint" class="hint">Mínimo: {{ formatarMoeda(item.valorMinimo) }}</span>
         <button type="button" class="primary-button full" (click)="visualizarPrevia()" [disabled]="consultandoPrevia()">
           {{ consultandoPrevia() ? "Calculando..." : "Visualizar prévia" }}
         </button>
@@ -104,12 +104,12 @@
         </div>
 
         @if (resumo.validoParaConfirmacao) {
-          <label class="confirmation-check">
-            <input type="checkbox" [(ngModel)]="aceiteCiencia" />
+          <label class="confirmation-check" for="contratacao-aceite">
+            <input id="contratacao-aceite" type="checkbox" [(ngModel)]="aceiteCiencia" aria-describedby="contratacao-aceite-hint" />
             <span>Confirmo que li a liquidez, o prazo, o risco e as regras de tributação deste produto.</span>
           </label>
           @if (!aceiteCiencia) {
-            <span class="confirmation-hint">Marque a caixa acima para confirmar a contratação.</span>
+            <span id="contratacao-aceite-hint" class="confirmation-hint" role="status">Marque a caixa acima para confirmar a contratação.</span>
           }
           <div class="actions preview-actions">
             <button type="button" class="secondary-button" (click)="voltarParaNovaPrevia()">Alterar valor</button>

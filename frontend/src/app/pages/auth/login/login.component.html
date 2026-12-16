@@ -6,32 +6,58 @@
         <img src="assets/Nome recortado.png" alt="RendUP Logo" class="auth-brand-logo" />
       </div>
       <div class="auth-subtitle-text">Plataforma de investimentos</div>
-      <h2 class="auth-heading">Faça seu Login</h2>
+      <h2 id="login-form-title" class="auth-heading">Faça seu Login</h2>
     </header>
 
-    <form class="auth-form" [formGroup]="form" (ngSubmit)="entrar()">
+    <form
+      class="auth-form"
+      [formGroup]="form"
+      (ngSubmit)="entrar()"
+      novalidate
+      aria-labelledby="login-form-title"
+      [attr.aria-describedby]="error() ? 'login-form-error' : null"
+    >
       <div class="auth-row">
         <label class="auth-label" for="login-email">Email</label>
-        <input id="login-email" type="email" inputmode="email" maxlength="254" autocomplete="username" formControlName="email" />
+        <input
+          id="login-email"
+          type="email"
+          inputmode="email"
+          maxlength="254"
+          autocomplete="username"
+          formControlName="email"
+          required
+          [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
+          [attr.aria-describedby]="form.controls.email.invalid && form.controls.email.touched ? 'login-email-error' : null"
+        />
         @if (form.get('email')?.touched && form.get('email')?.invalid) {
         @if (form.get('email')?.hasError('required')) {
-        <p class="auth-field-error">Email é obrigatório</p>
+        <p id="login-email-error" class="auth-field-error" role="alert">Email é obrigatório.</p>
         } @else if (form.get('email')?.hasError('email')) {
-        <p class="auth-field-error">Email inválido</p>
+        <p id="login-email-error" class="auth-field-error" role="alert">Informe um e-mail válido.</p>
         }
         }
       </div>
 
       <div class="auth-row">
         <label class="auth-label" for="login-senha">Senha</label>
-        <input id="login-senha" type="password" maxlength="72" autocomplete="current-password" formControlName="senha" />
+        <input
+          id="login-senha"
+          type="password"
+          maxlength="72"
+          autocomplete="current-password"
+          formControlName="senha"
+          required
+          [attr.aria-invalid]="form.controls.senha.invalid && form.controls.senha.touched"
+          [attr.aria-describedby]="form.controls.senha.invalid && form.controls.senha.touched ? 'login-senha-error' : null"
+        />
         @if (form.get('senha')?.invalid && form.get('senha')?.touched) {
-        <p class="auth-field-error">Senha inválida (mínimo 4 caracteres)</p>
+        <p id="login-senha-error" class="auth-field-error" role="alert">Senha inválida. Informe pelo menos 4 caracteres.</p>
         }
       </div>
 
       @if (error(); as err) {
-      <p class="auth-error" role="alert">{{ err }}</p>
+      <p id="login-form-error" class="auth-error" role="alert" aria-live="assertive">{{ err }}</p>
       }
 
       @if (loading()) {

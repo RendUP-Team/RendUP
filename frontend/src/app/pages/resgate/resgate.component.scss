@@ -18,6 +18,8 @@ dt, .preview-item span { color: var(--muted); font-size: 13px; }
 dd { max-width: 60%; margin: 0; text-align: right; font-size: 13px; font-weight: 700; }
 .form-panel { display: grid; gap: 11px; }
 .form-panel label:not(.radio-item) { margin-top: 12px; color: var(--muted); font-size: 13px; }
+.resgate-choice-group { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.resgate-choice-group legend { margin-bottom: 2px; color: var(--muted); font-size: 13px; }
 .radio-item { display: flex; align-items: center; gap: 9px; color: var(--text); font-size: 13px; }
 .radio-item input { width: auto; }
 .warning-box, .error-banner, .validation-box { border: 1px solid rgba(255, 90, 95, .45); border-radius: 11px; padding: 13px 16px; color: #ffb4b8; background: rgba(255, 90, 95, .1); line-height: 1.5; }

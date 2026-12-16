@@ -56,6 +56,7 @@ export class LoginComponent implements OnInit {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focarPrimeiroCampoInvalido();
       return;
     }
 
@@ -75,6 +76,12 @@ export class LoginComponent implements OnInit {
         const msg = String(err?.error?.message ?? err?.error?.erro ?? err?.error ?? "");
         this.error.set(msg || "Email ou senha inválidos.");
       },
+    });
+  }
+
+  private focarPrimeiroCampoInvalido(): void {
+    setTimeout(() => {
+      document.querySelector<HTMLElement>('form[aria-labelledby="login-form-title"] [aria-invalid="true"]')?.focus();
     });
   }
 }
