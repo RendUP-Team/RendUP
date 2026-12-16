@@ -75,7 +75,7 @@
 
             <label for="perfil-telefone">
               Telefone
-              <input id="perfil-telefone" type="tel" inputmode="numeric" maxlength="11" formControlName="telefone" autocomplete="tel" required [attr.aria-invalid]="form.controls.telefone.invalid && form.controls.telefone.touched" [attr.aria-describedby]="mensagemErro('telefone') ? 'perfil-telefone-error' : null" />
+              <input id="perfil-telefone" type="tel" inputmode="numeric" maxlength="15" formControlName="telefone" autocomplete="tel" required [attr.aria-invalid]="form.controls.telefone.invalid && form.controls.telefone.touched" [attr.aria-describedby]="mensagemErro('telefone') ? 'perfil-telefone-error' : null" />
               @if (mensagemErro("telefone"); as mensagem) {
                 <small id="perfil-telefone-error" class="field-error" role="alert">{{ mensagem }}</small>
               }
