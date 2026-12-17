@@ -6,16 +6,23 @@
         <img src="assets/Nome recortado.png" alt="RendUP Logo" class="brand-logo" />
       </div>
       <p class="brand-subtitle">Plataforma de investimentos</p>
-      <h2 class="auth-title">Crie sua conta com dados pessoais e bancários</h2>
+      <h2 id="registro-form-title" class="auth-title">Crie sua conta com dados pessoais e bancários</h2>
     </header>
 
-    <form class="auth-form" [formGroup]="form" (ngSubmit)="criarConta()">
+    <form
+      class="auth-form"
+      [formGroup]="form"
+      (ngSubmit)="criarConta()"
+      novalidate
+      aria-labelledby="registro-form-title"
+      [attr.aria-describedby]="error() ? 'registro-form-error' : null"
+    >
       <div class="auth-grid">
         <div class="auth-row">
           <label class="auth-label" for="registro-nome">Nome</label>
-          <input id="registro-nome" type="text" maxlength="120" autocomplete="name" formControlName="nome" placeholder="Ex.: Ana Souza" />
+          <input id="registro-nome" type="text" maxlength="120" autocomplete="name" formControlName="nome" placeholder="Ex.: Ana Souza" required [attr.aria-invalid]="form.controls.nome.invalid && form.controls.nome.touched" [attr.aria-describedby]="mensagemErro('nome') ? 'registro-nome-error' : null" />
           @if (mensagemErro("nome"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-nome-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
@@ -29,9 +36,12 @@
             maxlength="254"
             formControlName="email"
             placeholder="Ex.: ana.souza@email.com"
+            required
+            [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
+            [attr.aria-describedby]="mensagemErro('email') ? 'registro-email-error' : null"
           />
           @if (mensagemErro("email"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-email-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
@@ -44,11 +54,14 @@
             maxlength="72"
             formControlName="senha"
             placeholder="Ex.: Ana12345"
+            required
+            [attr.aria-invalid]="form.controls.senha.invalid && form.controls.senha.touched"
+            [attr.aria-describedby]="mensagemErro('senha') ? 'registro-senha-error' : 'registro-senha-help'"
           />
           @if (mensagemErro("senha"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-senha-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           } @else if (mensagemAjuda("senha"); as ajudaCampo) {
-            <p class="auth-field-hint">{{ ajudaCampo }}</p>
+            <p id="registro-senha-help" class="auth-field-hint">{{ ajudaCampo }}</p>
           }
         </div>
 
@@ -61,9 +74,12 @@
             maxlength="14"
             formControlName="cpf"
             placeholder="Ex.: 12345678901"
+            required
+            [attr.aria-invalid]="form.controls.cpf.invalid && form.controls.cpf.touched"
+            [attr.aria-describedby]="mensagemErro('cpf') ? 'registro-cpf-error' : null"
           />
           @if (mensagemErro("cpf"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-cpf-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
@@ -76,25 +92,28 @@
             maxlength="15"
             formControlName="telefone"
             placeholder="Ex.: 51993333333"
+            required
+            [attr.aria-invalid]="form.controls.telefone.invalid && form.controls.telefone.touched"
+            [attr.aria-describedby]="mensagemErro('telefone') ? 'registro-telefone-error' : null"
           />
           @if (mensagemErro("telefone"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-telefone-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
         <div class="auth-row">
           <label class="auth-label" for="registro-data-nascimento">Data de nascimento</label>
-          <input id="registro-data-nascimento" type="date" [max]="dataMaxima" formControlName="dataNascimento" />
+          <input id="registro-data-nascimento" type="date" [max]="dataMaxima" formControlName="dataNascimento" required [attr.aria-invalid]="form.controls.dataNascimento.invalid && form.controls.dataNascimento.touched" [attr.aria-describedby]="mensagemErro('dataNascimento') ? 'registro-data-nascimento-error' : null" />
           @if (mensagemErro("dataNascimento"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-data-nascimento-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
         <div class="auth-row">
           <label class="auth-label" for="registro-banco">Banco</label>
-          <input id="registro-banco" type="text" maxlength="100" formControlName="banco" placeholder="Ex.: Banco Renda" />
+          <input id="registro-banco" type="text" maxlength="100" formControlName="banco" placeholder="Ex.: Banco Renda" required [attr.aria-invalid]="form.controls.banco.invalid && form.controls.banco.touched" [attr.aria-describedby]="mensagemErro('banco') ? 'registro-banco-error' : null" />
           @if (mensagemErro("banco"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-banco-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
@@ -107,9 +126,12 @@
             maxlength="6"
             formControlName="agencia"
             placeholder="Ex.: 1234"
+            required
+            [attr.aria-invalid]="form.controls.agencia.invalid && form.controls.agencia.touched"
+            [attr.aria-describedby]="mensagemErro('agencia') ? 'registro-agencia-error' : null"
           />
           @if (mensagemErro("agencia"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-agencia-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
@@ -122,24 +144,28 @@
             maxlength="12"
             formControlName="numeroConta"
             placeholder="Ex.: 1234567"
+            required
+            [attr.aria-invalid]="form.controls.numeroConta.invalid && form.controls.numeroConta.touched"
+            [attr.aria-describedby]="mensagemErro('numeroConta') ? 'registro-numero-conta-error' : null"
           />
           @if (mensagemErro("numeroConta"); as erroCampo) {
-            <p class="auth-field-error">{{ erroCampo }}</p>
+            <p id="registro-numero-conta-error" class="auth-field-error" role="alert">{{ erroCampo }}</p>
           }
         </div>
 
         <div class="auth-row">
           <label class="auth-label" for="registro-perfil">Perfil do investidor</label>
-          <select id="registro-perfil" formControlName="perfilInvestidor">
+          <select id="registro-perfil" formControlName="perfilInvestidor" required aria-describedby="registro-perfil-help">
             @for (p of perfis; track p.value) {
               <option [value]="p.value">{{ p.label }}</option>
             }
           </select>
+          <span id="registro-perfil-help" class="auth-field-hint">Escolha o perfil que melhor representa sua tolerância a risco.</span>
         </div>
       </div>
 
       @if (error(); as err) {
-        <p class="auth-error" role="alert">{{ err }}</p>
+        <p id="registro-form-error" class="auth-error" role="alert" aria-live="assertive">{{ err }}</p>
       }
       @if (sucesso(); as ok) {
         <div class="auth-success" role="status">

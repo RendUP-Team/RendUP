@@ -115,12 +115,19 @@ export class PerfilComponent implements OnInit {
 
     if (this.senhaForm.invalid) {
       this.senhaForm.markAllAsTouched();
+      this.focarPrimeiroCampoInvalido("perfil-senha-titulo");
       return;
     }
 
     const { senhaAtual, novaSenha, confirmarSenha } = this.senhaForm.getRawValue();
     if (novaSenha !== confirmarSenha) {
+      this.senhaForm.controls.confirmarSenha.setErrors({
+        ...(this.senhaForm.controls.confirmarSenha.errors ?? {}),
+        senhaDiferente: true,
+      });
+      this.senhaForm.controls.confirmarSenha.markAsTouched();
       this.erroSenha.set("As senhas novas precisam ser iguais.");
+      this.focarPrimeiroCampoInvalido("perfil-senha-titulo");
       return;
     }
 
@@ -160,6 +167,7 @@ export class PerfilComponent implements OnInit {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focarPrimeiroCampoInvalido("perfil-edicao-titulo");
       return;
     }
 
@@ -206,6 +214,12 @@ export class PerfilComponent implements OnInit {
     if (control.errors["minlength"]) return "Informe pelo menos 2 caracteres.";
     if (control.errors["pattern"]) return "Informe telefone com 10 ou 11 dígitos.";
     return "Campo inválido.";
+  }
+
+  mensagemErroSenhaConfirmacao(): string {
+    return this.senhaForm.controls.confirmarSenha.hasError("senhaDiferente")
+      ? "As senhas novas precisam ser iguais."
+      : "Confirme a nova senha.";
   }
 
   formatarPerfil(perfil?: PerfilInvestidor): string {
@@ -278,5 +292,11 @@ export class PerfilComponent implements OnInit {
 
   private normalizarSomenteDigitos(valor: string): string {
     return (valor ?? "").replaceAll(/\D/g, "");
+  }
+
+  private focarPrimeiroCampoInvalido(formTitleId: string): void {
+    setTimeout(() => {
+      document.querySelector<HTMLElement>(`form[aria-labelledby="${formTitleId}"] [aria-invalid="true"]`)?.focus();
+    });
   }
 }

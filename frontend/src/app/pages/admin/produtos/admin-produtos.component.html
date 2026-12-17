@@ -77,10 +77,10 @@
       </div>
 
       <div class="form-grid">
-        <label [class.invalid]="mensagemCampo('nome')">
+        <label for="admin-produto-nome" [class.invalid]="mensagemCampo('nome')">
           <span>Nome *</span>
-          <input type="text" maxlength="120" [(ngModel)]="form.nome" placeholder="Ex.: CDB 110% CDI" />
-          @if (mensagemCampo('nome'); as mensagem) { <small>{{ mensagem }}</small> }
+          <input id="admin-produto-nome" type="text" maxlength="120" [(ngModel)]="form.nome" placeholder="Ex.: CDB 110% CDI" aria-required="true" [attr.aria-invalid]="mensagemCampo('nome') ? 'true' : null" [attr.aria-describedby]="mensagemCampo('nome') ? 'admin-produto-nome-error' : null" />
+          @if (mensagemCampo('nome'); as mensagem) { <small id="admin-produto-nome-error" role="alert">{{ mensagem }}</small> }
         </label>
 
         <label>
@@ -90,10 +90,10 @@
           </select>
         </label>
 
-        <label class="wide" [class.invalid]="mensagemCampo('descricao')">
+        <label class="wide" for="admin-produto-descricao" [class.invalid]="mensagemCampo('descricao')">
           <span>Descrição *</span>
-          <textarea rows="2" maxlength="500" [(ngModel)]="form.descricao" placeholder="Descrição apresentada no catálogo"></textarea>
-          @if (mensagemCampo('descricao'); as mensagem) { <small>{{ mensagem }}</small> }
+          <textarea id="admin-produto-descricao" rows="2" maxlength="500" [(ngModel)]="form.descricao" placeholder="Descrição apresentada no catálogo" aria-required="true" [attr.aria-invalid]="mensagemCampo('descricao') ? 'true' : null" [attr.aria-describedby]="mensagemCampo('descricao') ? 'admin-produto-descricao-error' : null"></textarea>
+          @if (mensagemCampo('descricao'); as mensagem) { <small id="admin-produto-descricao-error" role="alert">{{ mensagem }}</small> }
         </label>
 
         <label>
@@ -104,10 +104,10 @@
         </label>
 
         @if (form.indexador === 'CDI') {
-          <label [class.invalid]="mensagemCampo('indexador')">
+          <label for="admin-produto-percentual-cdi" [class.invalid]="mensagemCampo('indexador')">
             <span>% do CDI *</span>
-            <input type="number" min="0.01" max="1000" step="0.01" [(ngModel)]="form.percentualIndexador" />
-            @if (mensagemCampo('indexador'); as mensagem) { <small>{{ mensagem }}</small> }
+            <input id="admin-produto-percentual-cdi" type="number" min="0.01" max="1000" step="0.01" [(ngModel)]="form.percentualIndexador" aria-required="true" [attr.aria-invalid]="mensagemCampo('indexador') ? 'true' : null" [attr.aria-describedby]="mensagemCampo('indexador') ? 'admin-produto-percentual-cdi-error' : null" />
+            @if (mensagemCampo('indexador'); as mensagem) { <small id="admin-produto-percentual-cdi-error" role="alert">{{ mensagem }}</small> }
           </label>
         } @else if (form.indexador === 'PREFIXADO') {
           <label>
@@ -121,16 +121,16 @@
           </label>
         }
 
-        <label [class.invalid]="mensagemCampo('rentabilidade')">
+        <label for="admin-produto-rentabilidade" [class.invalid]="mensagemCampo('rentabilidade')">
           <span>Rentabilidade (% ao ano) *</span>
-          <input type="number" min="0" max="1000" step="0.01" [(ngModel)]="form.rentabilidadePercentual" />
-          @if (mensagemCampo('rentabilidade'); as mensagem) { <small>{{ mensagem }}</small> }
+          <input id="admin-produto-rentabilidade" type="number" min="0" max="1000" step="0.01" [(ngModel)]="form.rentabilidadePercentual" aria-required="true" [attr.aria-invalid]="mensagemCampo('rentabilidade') ? 'true' : null" [attr.aria-describedby]="mensagemCampo('rentabilidade') ? 'admin-produto-rentabilidade-error' : null" />
+          @if (mensagemCampo('rentabilidade'); as mensagem) { <small id="admin-produto-rentabilidade-error" role="alert">{{ mensagem }}</small> }
         </label>
 
-        <label [class.invalid]="mensagemCampo('prazo')">
+        <label for="admin-produto-prazo" [class.invalid]="mensagemCampo('prazo')">
           <span>Prazo (dias) *</span>
-          <input type="number" min="0" max="36500" step="1" [(ngModel)]="form.prazoDias" />
-          @if (mensagemCampo('prazo'); as mensagem) { <small>{{ mensagem }}</small> }
+          <input id="admin-produto-prazo" type="number" min="0" max="36500" step="1" [(ngModel)]="form.prazoDias" aria-required="true" [attr.aria-invalid]="mensagemCampo('prazo') ? 'true' : null" [attr.aria-describedby]="mensagemCampo('prazo') ? 'admin-produto-prazo-error' : null" />
+          @if (mensagemCampo('prazo'); as mensagem) { <small id="admin-produto-prazo-error" role="alert">{{ mensagem }}</small> }
         </label>
 
         <label>
@@ -217,8 +217,8 @@
       }
 
       <p class="panel-description import-description">Envie um arquivo JSON ou cole uma lista de produtos. Cada item é validado individualmente.</p>
-      <input type="file" accept=".json,application/json,text/plain" (change)="selecionarArquivo($event)" />
-      <textarea class="json-input" rows="16" [(ngModel)]="importacaoTexto" placeholder='[{"tipoProduto":"CDB","nome":"CDB 110% CDI","descricao":"Renda fixa","indexador":"CDI","percentualIndexador":110,"rentabilidadePercentual":12,"prazoDias":365,"carenciaDias":30,"liquidez":"DIARIA","diasLiquidez":0,"valorMinimo":100,"nivelRisco":"BAIXO","ativo":true,"versaoCatalogo":"v1"}]'></textarea>
+      <input type="file" accept=".json,application/json,text/plain" aria-label="Selecionar arquivo JSON do catálogo" (change)="selecionarArquivo($event)" />
+      <textarea class="json-input" rows="16" aria-label="Conteúdo JSON do catálogo" [(ngModel)]="importacaoTexto" placeholder='[{"tipoProduto":"CDB","nome":"CDB 110% CDI","descricao":"Renda fixa","indexador":"CDI","percentualIndexador":110,"rentabilidadePercentual":12,"prazoDias":365,"carenciaDias":30,"liquidez":"DIARIA","diasLiquidez":0,"valorMinimo":100,"nivelRisco":"BAIXO","ativo":true,"versaoCatalogo":"v1"}]'></textarea>
       <button type="button" class="primary-button" [disabled]="importando()" (click)="importar()">
         {{ importando() ? "Importando..." : "Importar catálogo" }}
       </button>
@@ -249,11 +249,11 @@
     </div>
 
     <div class="filters">
-      <input type="text" [(ngModel)]="nomeFiltro" placeholder="Buscar por nome" />
-      <select [(ngModel)]="tipoFiltro"><option value="">Todos os tipos</option>@for (tipo of tipos; track tipo.valor) { <option [value]="tipo.valor">{{ tipo.label }}</option> }</select>
-      <select [(ngModel)]="riscoFiltro"><option value="">Todos os riscos</option>@for (risco of riscos; track risco.valor) { <option [value]="risco.valor">{{ risco.label }}</option> }</select>
-      <select [(ngModel)]="liquidezFiltro"><option value="">Todas as liquidez</option>@for (liquidez of liquidezOpcoes; track liquidez.valor) { <option [value]="liquidez.valor">{{ liquidez.label }}</option> }</select>
-      <select [(ngModel)]="ativoFiltro"><option value="">Todos os status</option><option value="true">Ativos</option><option value="false">Inativos</option></select>
+      <input type="text" aria-label="Filtrar produtos por nome" [(ngModel)]="nomeFiltro" placeholder="Buscar por nome" />
+      <select aria-label="Filtrar produtos por tipo" [(ngModel)]="tipoFiltro"><option value="">Todos os tipos</option>@for (tipo of tipos; track tipo.valor) { <option [value]="tipo.valor">{{ tipo.label }}</option> }</select>
+      <select aria-label="Filtrar produtos por risco" [(ngModel)]="riscoFiltro"><option value="">Todos os riscos</option>@for (risco of riscos; track risco.valor) { <option [value]="risco.valor">{{ risco.label }}</option> }</select>
+      <select aria-label="Filtrar produtos por liquidez" [(ngModel)]="liquidezFiltro"><option value="">Todas as liquidez</option>@for (liquidez of liquidezOpcoes; track liquidez.valor) { <option [value]="liquidez.valor">{{ liquidez.label }}</option> }</select>
+      <select aria-label="Filtrar produtos por status" [(ngModel)]="ativoFiltro"><option value="">Todos os status</option><option value="true">Ativos</option><option value="false">Inativos</option></select>
       <button type="button" class="secondary-button" (click)="aplicarFiltros()">Filtrar</button>
       <button type="button" class="text-button" (click)="limparFiltros()">Limpar</button>
     </div>

@@ -62,39 +62,41 @@
           <span class="readonly-note">E-mail e CPF não podem ser alterados</span>
         </div>
 
-        <form class="profile-form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <form class="profile-form" [formGroup]="form" (ngSubmit)="salvar()" novalidate aria-labelledby="perfil-edicao-titulo">
+          <span id="perfil-edicao-titulo" class="visually-hidden">Formulário de atualização do perfil</span>
           <div class="form-grid">
-            <label>
+            <label for="perfil-nome">
               Nome completo
-              <input type="text" maxlength="120" formControlName="nome" autocomplete="name" />
+              <input id="perfil-nome" type="text" maxlength="120" formControlName="nome" autocomplete="name" required [attr.aria-invalid]="form.controls.nome.invalid && form.controls.nome.touched" [attr.aria-describedby]="mensagemErro('nome') ? 'perfil-nome-error' : null" />
               @if (mensagemErro("nome"); as mensagem) {
-                <small class="field-error">{{ mensagem }}</small>
+                <small id="perfil-nome-error" class="field-error" role="alert">{{ mensagem }}</small>
               }
             </label>
 
-            <label>
+            <label for="perfil-telefone">
               Telefone
-              <input type="tel" formControlName="telefone" autocomplete="tel" />
+              <input id="perfil-telefone" type="tel" inputmode="numeric" maxlength="15" formControlName="telefone" autocomplete="tel" required [attr.aria-invalid]="form.controls.telefone.invalid && form.controls.telefone.touched" [attr.aria-describedby]="mensagemErro('telefone') ? 'perfil-telefone-error' : null" />
               @if (mensagemErro("telefone"); as mensagem) {
-                <small class="field-error">{{ mensagem }}</small>
+                <small id="perfil-telefone-error" class="field-error" role="alert">{{ mensagem }}</small>
               }
             </label>
 
-            <label>
+            <label for="perfil-data-nascimento">
               Data de nascimento
-              <input type="date" [max]="dataMaxima" formControlName="dataNascimento" />
+              <input id="perfil-data-nascimento" type="date" [max]="dataMaxima" formControlName="dataNascimento" required [attr.aria-invalid]="form.controls.dataNascimento.invalid && form.controls.dataNascimento.touched" [attr.aria-describedby]="mensagemErro('dataNascimento') ? 'perfil-data-nascimento-error' : null" />
               @if (mensagemErro("dataNascimento"); as mensagem) {
-                <small class="field-error">{{ mensagem }}</small>
+                <small id="perfil-data-nascimento-error" class="field-error" role="alert">{{ mensagem }}</small>
               }
             </label>
 
-            <label>
+            <label for="perfil-investidor">
               Perfil do investidor
-              <select formControlName="perfilInvestidor">
+              <select id="perfil-investidor" formControlName="perfilInvestidor" required aria-describedby="perfil-investidor-help">
                 @for (perfil of perfis; track perfil.value) {
                   <option [value]="perfil.value">{{ perfil.label }}</option>
                 }
               </select>
+              <small id="perfil-investidor-help" class="field-help">Escolha o perfil que melhor representa sua tolerância a risco.</small>
             </label>
           </div>
 
@@ -126,28 +128,31 @@
           </section>
         }
 
-        <form class="profile-form" [formGroup]="senhaForm" (ngSubmit)="salvarSenha()" novalidate>
+        <form class="profile-form" [formGroup]="senhaForm" (ngSubmit)="salvarSenha()" novalidate aria-labelledby="perfil-senha-titulo">
+          <span id="perfil-senha-titulo" class="visually-hidden">Formulário de alteração de senha</span>
           <p class="password-help">Informe sua senha atual e escolha uma nova senha com pelo menos 8 caracteres, uma letra e um número.</p>
           <div class="form-grid">
-            <label>
+            <label for="perfil-senha-atual">
               Senha atual
-              <input type="password" maxlength="72" autocomplete="current-password" formControlName="senhaAtual" />
+              <input id="perfil-senha-atual" type="password" maxlength="72" autocomplete="current-password" formControlName="senhaAtual" required [attr.aria-invalid]="senhaForm.controls.senhaAtual.invalid && senhaForm.controls.senhaAtual.touched" [attr.aria-describedby]="senhaForm.controls.senhaAtual.touched && senhaForm.controls.senhaAtual.invalid ? 'perfil-senha-atual-error' : null" />
               @if (senhaForm.controls.senhaAtual.touched && senhaForm.controls.senhaAtual.invalid) {
-                <small class="field-error">Informe sua senha atual.</small>
+                <small id="perfil-senha-atual-error" class="field-error" role="alert">Informe sua senha atual.</small>
               }
             </label>
-            <label>
+            <label for="perfil-nova-senha">
               Nova senha
-              <input type="password" maxlength="72" autocomplete="new-password" formControlName="novaSenha" />
+              <input id="perfil-nova-senha" type="password" maxlength="72" autocomplete="new-password" formControlName="novaSenha" required [attr.aria-invalid]="senhaForm.controls.novaSenha.invalid && senhaForm.controls.novaSenha.touched" [attr.aria-describedby]="senhaForm.controls.novaSenha.touched && senhaForm.controls.novaSenha.invalid ? 'perfil-nova-senha-error' : 'perfil-nova-senha-help'" />
               @if (senhaForm.controls.novaSenha.touched && senhaForm.controls.novaSenha.invalid) {
-                <small class="field-error">Use pelo menos 8 caracteres, com uma letra e um número.</small>
+                <small id="perfil-nova-senha-error" class="field-error" role="alert">Use pelo menos 8 caracteres, com uma letra e um número.</small>
+              } @else {
+                <small id="perfil-nova-senha-help" class="field-help">Use pelo menos 8 caracteres, com uma letra e um número.</small>
               }
             </label>
-            <label>
+            <label for="perfil-confirmar-senha">
               Confirmar nova senha
-              <input type="password" maxlength="72" autocomplete="new-password" formControlName="confirmarSenha" />
+              <input id="perfil-confirmar-senha" type="password" maxlength="72" autocomplete="new-password" formControlName="confirmarSenha" required [attr.aria-invalid]="senhaForm.controls.confirmarSenha.invalid && senhaForm.controls.confirmarSenha.touched" [attr.aria-describedby]="senhaForm.controls.confirmarSenha.touched && senhaForm.controls.confirmarSenha.invalid ? 'perfil-confirmar-senha-error' : null" />
               @if (senhaForm.controls.confirmarSenha.touched && senhaForm.controls.confirmarSenha.invalid) {
-                <small class="field-error">Confirme a nova senha.</small>
+                <small id="perfil-confirmar-senha-error" class="field-error" role="alert">{{ mensagemErroSenhaConfirmacao() }}</small>
               }
             </label>
           </div>

@@ -89,14 +89,14 @@
           </div>
 
           @if (mostrarFormulario) {
-            <form class="block-form" (ngSubmit)="salvarBloqueio()">
-              <div class="form-heading"><div><span class="section-kicker">{{ bloqueioEmEdicao() ? 'ATUALIZAÇÃO' : 'NOVO REGISTRO' }}</span><h3>{{ bloqueioEmEdicao() ? 'Atualizar bloqueio' : 'Criar bloqueio judicial' }}</h3></div><button type="button" class="text-button" (click)="cancelarFormulario()">Cancelar</button></div>
+            <form class="block-form" (ngSubmit)="salvarBloqueio()" aria-labelledby="bloqueio-form-title" novalidate>
+              <div class="form-heading"><div><span class="section-kicker">{{ bloqueioEmEdicao() ? 'ATUALIZAÇÃO' : 'NOVO REGISTRO' }}</span><h3 id="bloqueio-form-title">{{ bloqueioEmEdicao() ? 'Atualizar bloqueio' : 'Criar bloqueio judicial' }}</h3></div><button type="button" class="text-button" (click)="cancelarFormulario()">Cancelar</button></div>
               <div class="form-grid">
-                <label>Número do processo<input name="processo" [(ngModel)]="form.numeroProcesso" placeholder="0001234-56.2026.8.26.0001" /></label>
-                <label>Órgão emissor<input name="orgao" [(ngModel)]="form.orgaoEmissor" placeholder="TJ-SP" /></label>
-                <label>Motivo<input name="motivo" [(ngModel)]="form.motivo" placeholder="Ordem judicial" /></label>
-                <label>Valor bloqueado<input name="valor" type="number" min="0.01" step="0.01" [(ngModel)]="form.valorBloqueado" /></label>
-                <label class="wide">Observação<textarea name="observacao" rows="2" [(ngModel)]="form.observacao" placeholder="Informações adicionais"></textarea></label>
+                <label for="bloqueio-processo">Número do processo<input id="bloqueio-processo" name="processo" required [(ngModel)]="form.numeroProcesso" placeholder="0001234-56.2026.8.26.0001" /></label>
+                <label for="bloqueio-orgao">Órgão emissor<input id="bloqueio-orgao" name="orgao" required [(ngModel)]="form.orgaoEmissor" placeholder="TJ-SP" /></label>
+                <label for="bloqueio-motivo">Motivo<input id="bloqueio-motivo" name="motivo" required [(ngModel)]="form.motivo" placeholder="Ordem judicial" /></label>
+                <label for="bloqueio-valor">Valor bloqueado<input id="bloqueio-valor" name="valor" type="number" min="0.01" step="0.01" required [(ngModel)]="form.valorBloqueado" /></label>
+                <label class="wide" for="bloqueio-observacao">Observação<textarea id="bloqueio-observacao" name="observacao" rows="2" [(ngModel)]="form.observacao" placeholder="Informações adicionais"></textarea></label>
               </div>
               <button type="submit" class="primary-button" [disabled]="salvando() || !formularioValido()">{{ salvando() ? 'Salvando...' : 'Salvar bloqueio' }}</button>
             </form>

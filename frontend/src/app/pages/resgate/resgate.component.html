@@ -64,14 +64,17 @@
       <article class="panel form-panel">
         <span class="section-kicker">ETAPA 1</span>
         <h2>Escolha o resgate</h2>
-        <label class="radio-item">
-          <input type="radio" name="tipoResgate" value="total" [(ngModel)]="tipoResgate" (change)="valorResgate = item.valorResgatavel" />
+        <fieldset class="resgate-choice-group">
+          <legend>Tipo de resgate</legend>
+        <label class="radio-item" for="resgate-total">
+          <input id="resgate-total" type="radio" name="tipoResgate" value="total" [(ngModel)]="tipoResgate" (change)="valorResgate = item.valorResgatavel" />
           Resgate total
         </label>
-        <label class="radio-item">
-          <input type="radio" name="tipoResgate" value="parcial" [(ngModel)]="tipoResgate" (change)="valorResgate = null" />
+        <label class="radio-item" for="resgate-parcial">
+          <input id="resgate-parcial" type="radio" name="tipoResgate" value="parcial" [(ngModel)]="tipoResgate" (change)="valorResgate = null" />
           Resgate parcial
         </label>
+        </fieldset>
         <label for="valorResgate">Valor do resgate</label>
         <input
           id="valorResgate"
@@ -120,12 +123,12 @@
         </div>
 
         @if (resumo.validoParaConfirmacao) {
-          <label class="confirmation-check">
-            <input type="checkbox" [(ngModel)]="aceiteCiencia" />
+          <label class="confirmation-check" for="resgate-aceite">
+            <input id="resgate-aceite" type="checkbox" [(ngModel)]="aceiteCiencia" aria-describedby="resgate-aceite-hint" />
             <span>Confirmo que li os descontos, impostos, liquidez e condições do resgate.</span>
           </label>
           @if (!aceiteCiencia) {
-            <span class="confirmation-hint">Marque a caixa acima para confirmar o resgate.</span>
+            <span id="resgate-aceite-hint" class="confirmation-hint" role="status">Marque a caixa acima para confirmar o resgate.</span>
           }
           <div class="actions preview-actions">
             <button type="button" class="secondary-button" (click)="alterarResgate()">Alterar valor</button>

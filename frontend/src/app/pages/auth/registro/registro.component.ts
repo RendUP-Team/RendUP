@@ -117,6 +117,7 @@ export class RegistroComponent implements OnInit {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focarPrimeiroCampoInvalido();
       return;
     }
 
@@ -189,5 +190,11 @@ export class RegistroComponent implements OnInit {
 
   private normalizarSomenteDigitos(valor: string): string {
     return (valor ?? "").replaceAll(/\D/g, "");
+  }
+
+  private focarPrimeiroCampoInvalido(): void {
+    setTimeout(() => {
+      document.querySelector<HTMLElement>('form[aria-labelledby="registro-form-title"] [aria-invalid="true"]')?.focus();
+    });
   }
 }
