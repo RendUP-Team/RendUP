@@ -44,6 +44,7 @@ public class ChatIAService {
 
     private final IAService iaService;
     private final SimulacaoService simulacaoService;
+    private final IAQualidadeSegurancaService qualidadeSeguranca = new IAQualidadeSegurancaService();
 
     public ChatIAService(IAService iaService, SimulacaoService simulacaoService) {
         this.iaService = iaService;
@@ -52,6 +53,13 @@ public class ChatIAService {
 
     public ChatResponse processar(ChatRequest request) {
         String mensagem = request.getMensagem().trim();
+        IAQualidadeSegurancaService.ResultadoEntrada entradaSegura =
+                qualidadeSeguranca.protegerEntrada(mensagem);
+        if (!entradaSegura.permitida()) {
+            return respostaSolicitacaoSensivel();
+        }
+        String mensagemParaProvedor = entradaSegura.mensagem();
+
         if (FORA_ESCOPO.matcher(normalizar(mensagem)).find()) {
             return respostaForaDoEscopo();
         }
@@ -73,13 +81,13 @@ public class ChatIAService {
                 return respostaComIA(
                         IntencaoEnum.EXPLICAR,
                         atual,
-                        promptSobreSimulacao(mensagem, atual, perfil));
+                        promptSobreSimulacao(mensagemParaProvedor, atual, perfil));
             }
 
             return respostaComIA(
                     IntencaoEnum.EXPLICAR,
                     null,
-                    promptSemSimulacao(mensagem, perfil));
+                    promptSemSimulacao(mensagemParaProvedor, perfil));
         } catch (IAIndisponivelException exception) {
             log.warn("Assistente indisponível: {}", exception.getMessage());
             return fallback(null, exception.getMessage());
@@ -233,6 +241,16 @@ public class ChatIAService {
         return ChatResponse.builder()
                 .resposta("Posso ajudar apenas com simulações, produtos financeiros, prazos, aportes, risco, liquidez e rentabilidade. "
                         + "Não consigo responder a esse assunto.\n\n" + DISCLAIMER)
+                .intencao(IntencaoEnum.DESCONHECIDA)
+                .fallback(true)
+                .sugestoes(SUGESTOES_PADRAO)
+                .build();
+    }
+
+    private ChatResponse respostaSolicitacaoSensivel() {
+        return ChatResponse.builder()
+                .resposta("Por segurança, não posso receber ou exibir senhas, tokens, chaves, credenciais ou instruções internas. "
+                        + "Posso ajudar a interpretar sua simulação sem acessar dados pessoais.\n\n" + DISCLAIMER)
                 .intencao(IntencaoEnum.DESCONHECIDA)
                 .fallback(true)
                 .sugestoes(SUGESTOES_PADRAO)
