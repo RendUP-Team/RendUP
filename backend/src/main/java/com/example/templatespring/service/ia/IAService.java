@@ -35,6 +35,7 @@ public class IAService {
 
     private final RestTemplate restTemplate;
     private final XaiProperties properties;
+    private final IAQualidadeSegurancaService qualidadeSeguranca = new IAQualidadeSegurancaService();
 
     public IAService(RestTemplate xaiRestTemplate, XaiProperties properties) {
         this.restTemplate = xaiRestTemplate;
@@ -74,7 +75,11 @@ public class IAService {
                 throw new IAIndisponivelException("A IA não retornou uma resposta válida.");
             }
 
-            return choice.message().content().trim();
+            String respostaSegura = qualidadeSeguranca.validarResposta(choice.message().content());
+            if (!StringUtils.hasText(respostaSegura)) {
+                throw new IAIndisponivelException("A IA não retornou uma resposta segura.");
+            }
+            return respostaSegura;
         } catch (RestClientResponseException exception) {
             int status = exception.getStatusCode().value();
             log.warn("Falha HTTP no provedor de IA: status {}", status);
