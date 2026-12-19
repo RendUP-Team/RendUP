@@ -17,6 +17,9 @@ import static jakarta.persistence.LockModeType.PESSIMISTIC_WRITE;
 
 public interface InvestimentoRepository extends JpaRepository<Investimento, UUID> {
 
+    @Query("select i from Investimento i join fetch i.produtoFinanceiro where i.status = :status")
+    List<Investimento> findByStatus(@Param("status") StatusInvestimento status);
+
     List<Investimento> findByUsuarioIdAndStatusOrderByCreatedAtDesc(UUID usuarioId, StatusInvestimento status);
 
     List<Investimento> findByUsuarioIdAndStatus(UUID usuarioId, StatusInvestimento status);

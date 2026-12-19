@@ -32,4 +32,8 @@ export class SidebarComponent {
   get podeExecutarReconciliacao(): boolean {
     return this.usuario()?.permissoes?.includes("RECONCILIACAO_EXECUTAR") === true;
   }
+
+  get podeExecutarJobs(): boolean {
+    return this.isAdmin || this.usuario()?.permissoes?.includes("JOB_FINANCEIRO_EXECUTAR") === true;
+  }
 }

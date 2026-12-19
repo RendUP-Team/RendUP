@@ -104,6 +104,11 @@ export const routes: Routes = [
             (m) => m.AdminReconciliacoesComponent,
           ),
       },
+      {
+        path: "admin/jobs",
+        canActivate: [adminGuard],
+        loadComponent: () => import("./pages/admin/jobs/admin-jobs.component").then((m) => m.AdminJobsComponent),
+      },
     ],
   },
   { path: "**", redirectTo: "login" },

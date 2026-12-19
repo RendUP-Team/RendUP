@@ -1,0 +1,85 @@
+<section class="jobs-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">OPERAÇÃO ADMINISTRATIVA</span>
+      <h1>Jobs financeiros</h1>
+      <p>Execute processamentos com histórico, contagem de itens e reprocessamento seguro.</p>
+    </div>
+    <button type="button" class="secondary-button" (click)="carregarHistorico()" [disabled]="carregandoHistorico()">
+      Atualizar histórico
+    </button>
+  </header>
+
+  <div class="notice">
+    Cada execução é registrada. Repetir um job recalcula o resultado a partir da data original e não duplica valores nem movimentações.
+  </div>
+
+  @if (erro()) {
+    <div class="feedback error" role="alert">{{ erro() }}</div>
+  }
+  @if (sucesso()) {
+    <div class="feedback success" role="status">{{ sucesso() }}</div>
+  }
+
+  <section class="actions-card" aria-labelledby="job-actions-title">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">PROCESSAMENTO</span>
+        <h2 id="job-actions-title">Executar um job</h2>
+      </div>
+      <span class="safe-badge">Idempotente</span>
+    </div>
+
+    <div class="job-actions">
+      @for (tipo of tipos; track tipo) {
+        <button type="button" class="job-action" (click)="executar(tipo)" [disabled]="executando() !== null">
+          <strong>{{ labelTipo(tipo) }}</strong>
+          <small>{{ executando() === tipo ? "Executando..." : "Iniciar processamento" }}</small>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="history-card">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">RASTREABILIDADE</span>
+        <h2>Histórico de execuções</h2>
+      </div>
+    </div>
+
+    @if (historico().length === 0 && !carregandoHistorico()) {
+      <div class="empty-state">Nenhum job foi executado ainda.</div>
+    } @else {
+      <div class="history-list">
+        @for (job of historico(); track job.id) {
+          <article class="history-row" [class.failed]="job.status === 'FALHA'">
+            <div class="job-main">
+              <strong>{{ labelTipo(job.tipo) }}</strong>
+              <small>{{ formatarData(job.iniciadoEm) }} · {{ job.usuarioExecutorNome || "Administrador" }}</small>
+            </div>
+            <div class="job-status">
+              <span class="status-badge" [class.failed]="job.status === 'FALHA'" [class.running]="job.status === 'EXECUTANDO'">
+                {{ labelStatus(job.status) }}
+              </span>
+              <small>{{ job.itensProcessados }} processado(s) · {{ job.itensComFalha }} falha(s)</small>
+            </div>
+            @if (job.status === 'FALHA') {
+              <button
+                type="button"
+                class="reprocess-button"
+                (click)="reprocessar(job)"
+                [disabled]="reprocessando() !== null"
+              >
+                {{ reprocessando() === job.id ? "Reprocessando..." : "Reprocessar" }}
+              </button>
+            }
+          </article>
+          @if (job.falhas) {
+            <div class="failure-detail">{{ job.falhas }}</div>
+          }
+        }
+      </div>
+    }
+  </section>
+</section>

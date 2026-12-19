@@ -152,6 +152,19 @@ public class NotificacaoService {
                 "investimentoId=" + investimento.getId() + "; valorAtual=" + valorAtual);
     }
 
+    public void notificarVencimento(Usuario usuario, Investimento investimento) {
+        if (investimento == null || investimento.getDataVencimento() == null) {
+            return;
+        }
+        notificar(
+                usuario,
+                TipoNotificacao.VENCIMENTO,
+                "VENCIMENTO:" + investimento.getId() + ":" + investimento.getDataVencimento(),
+                "Investimento vencido",
+                "O investimento " + investimento.getProdutoFinanceiro().getNome() + " atingiu o vencimento.",
+                "investimentoId=" + investimento.getId() + "; dataVencimento=" + investimento.getDataVencimento());
+    }
+
     public void notificarFalhaOperacao(Usuario usuario, String operacao, String chaveTentativa, String contexto) {
         notificar(
                 usuario,
@@ -235,13 +248,7 @@ public class NotificacaoService {
                 .stream()
                 .filter(investimento -> investimento.getDataVencimento() != null)
                 .filter(investimento -> !investimento.getDataVencimento().isAfter(hoje))
-                .forEach(investimento -> notificar(
-                        usuario,
-                        TipoNotificacao.VENCIMENTO,
-                        "VENCIMENTO:" + investimento.getId() + ":" + investimento.getDataVencimento(),
-                        "Investimento vencido",
-                        "O investimento " + investimento.getProdutoFinanceiro().getNome() + " atingiu o vencimento.",
-                        "investimentoId=" + investimento.getId() + "; dataVencimento=" + investimento.getDataVencimento()));
+                .forEach(investimento -> notificarVencimento(usuario, investimento));
     }
 
     private Notificacao buscarDoUsuario(UUID id, Usuario usuario) {
