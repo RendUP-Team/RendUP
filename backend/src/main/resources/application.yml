@@ -34,6 +34,11 @@ catalogo:
       atraso-ms: ${CATALOGO_MOCK_ATRASO_MS:0}
       timeout-ms: ${CATALOGO_MOCK_TIMEOUT_MS:3000}
 
+jobs:
+  financeiros:
+    valorizacao-cron: ${JOB_VALORIZACAO_CRON:0 0 2 * * *}
+    time-zone: ${JOB_TIME_ZONE:America/Sao_Paulo}
+
 xai:
   enabled: ${GROQ_ENABLED:${XAI_ENABLED:false}}
   api-key: ${GROQ_API_KEY:${XAI_API_KEY:}}
