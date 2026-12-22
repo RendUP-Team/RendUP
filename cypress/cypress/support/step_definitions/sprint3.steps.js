@@ -377,6 +377,17 @@ Before(() => {
   idempotencyState = { created: 0, first: null, second: null };
   cy.clearCookies();
   cy.clearLocalStorage();
+
+  // O layout consulta notificações antes de renderizar as telas protegidas.
+  // O mock evita que um 401 auxiliar provoque redirecionamento para o login.
+  cy.intercept("GET", /\/api\/v1\/notificacoes\/nao-lidas\/count(?:\?.*)?$/, {
+    statusCode: 200,
+    body: { quantidade: 0 },
+  }).as("sharedNotificationsUnreadCount");
+  cy.intercept("GET", /\/api\/v1\/notificacoes(?:\?.*)?$/, {
+    statusCode: 200,
+    body: page([]),
+  }).as("sharedNotificationsPage");
 });
 
 Given("que a tela de simulação da Sprint 3 está pronta com dois produtos", () => {

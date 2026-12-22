@@ -1,0 +1,133 @@
+<main class="admin-investments-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRAÇÃO</span>
+      <h1>Consulta de investimentos</h1>
+      <p>Consulte investimentos de todos os usuários autorizados e acompanhe situações que precisam de atenção.</p>
+    </div>
+    <button type="button" class="secondary-button" (click)="carregar(paginaAtual())" [disabled]="carregando()">
+      {{ carregando() ? "Consultando..." : "Atualizar" }}
+    </button>
+  </header>
+
+  <section class="filter-panel" aria-labelledby="filtros-titulo">
+    <div class="section-heading">
+      <div>
+        <span class="section-kicker">FILTROS</span>
+        <h2 id="filtros-titulo">Localizar investimentos</h2>
+      </div>
+      <span class="result-count">{{ totalRegistros() }} registro(s)</span>
+    </div>
+
+    <form class="filter-grid" (ngSubmit)="carregar()" novalidate>
+      <label for="consulta-usuario">Usuário (nome ou e-mail)
+        <input id="consulta-usuario" name="usuario" type="search" [(ngModel)]="usuarioFiltro" placeholder="Ex.: Maria ou maria@email.com" />
+      </label>
+      <label for="consulta-produto">Produto
+        <input id="consulta-produto" name="produto" type="search" [(ngModel)]="produtoFiltro" placeholder="Nome do produto" />
+      </label>
+      <label for="consulta-tipo">Tipo de produto
+        <select id="consulta-tipo" name="tipo" [(ngModel)]="tipoProdutoFiltro">
+          <option value="">Todos</option>
+          <option value="CDB">CDB</option>
+          <option value="LCI">LCI</option>
+          <option value="LCA">LCA</option>
+          <option value="ACAO">Ação</option>
+          <option value="FUNDO">Fundo</option>
+          <option value="POUPANCA">Poupança</option>
+        </select>
+      </label>
+      <label for="consulta-status">Status
+        <select id="consulta-status" name="status" [(ngModel)]="statusFiltro">
+          <option value="">Todos</option>
+          <option value="ATIVO">Ativos</option>
+          <option value="RESGATADO">Resgatados</option>
+        </select>
+      </label>
+      <label for="consulta-vencimento">Vencimento até
+        <input id="consulta-vencimento" name="vencimentoAte" type="date" [(ngModel)]="vencimentoAteFiltro" />
+      </label>
+      <label for="consulta-bloqueio">Bloqueio judicial
+        <select id="consulta-bloqueio" name="bloqueado" [(ngModel)]="bloqueadoFiltro">
+          <option value="">Todos</option>
+          <option value="true">Bloqueados</option>
+          <option value="false">Sem bloqueio</option>
+        </select>
+      </label>
+      <label for="consulta-falha">Falha registrada
+        <select id="consulta-falha" name="falha" [(ngModel)]="falhaFiltro">
+          <option value="">Todas</option>
+          <option value="true">Com falha</option>
+          <option value="false">Sem falha</option>
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button type="button" class="secondary-button" (click)="limparFiltros()">Limpar</button>
+        <button type="submit" class="primary-button" [disabled]="carregando()">Consultar</button>
+      </div>
+    </form>
+  </section>
+
+  @if (erro(); as mensagem) {
+    <section class="alert error" role="alert">
+      <span>{{ mensagem }}</span>
+      <button type="button" class="text-button" (click)="carregar(paginaAtual())">Tentar novamente</button>
+    </section>
+  }
+
+  <section class="results-panel" aria-labelledby="resultados-titulo">
+    <div class="section-heading">
+      <div>
+        <span class="section-kicker">VISÃO ADMINISTRATIVA</span>
+        <h2 id="resultados-titulo">Investimentos encontrados</h2>
+      </div>
+      @if (totalPaginas() > 0) {
+        <span class="page-indicator">Página {{ paginaAtual() + 1 }} de {{ totalPaginas() }}</span>
+      }
+    </div>
+
+    @if (carregando()) {
+      <div class="state">Carregando investimentos...</div>
+    } @else if (investimentos().length === 0) {
+      <div class="state">Nenhum investimento corresponde aos filtros informados.</div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <caption class="sr-only">Investimentos consultados pela administração</caption>
+          <thead>
+            <tr>
+              <th scope="col">Usuário</th>
+              <th scope="col">Produto</th>
+              <th scope="col">Status</th>
+              <th scope="col">Valor atual</th>
+              <th scope="col">Vencimento</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (investimento of investimentos(); track investimento.id) {
+              <tr>
+                <td><strong>{{ investimento.usuarioNome }}</strong><small>{{ investimento.usuarioEmail }}</small></td>
+                <td><strong>{{ investimento.nomeProduto }}</strong><small>{{ tipoProdutoLabel(investimento.tipoProduto) }}</small></td>
+                <td><span class="status-badge" [class.resgatado]="investimento.status === 'RESGATADO'">{{ statusLabel(investimento.status) }}</span></td>
+                <td>{{ formatarMoeda(investimento.valorAtual) }}</td>
+                <td>{{ formatarData(investimento.dataVencimento) }}</td>
+                <td class="situacao-cell">
+                  @if (investimento.bloqueado) { <span class="attention-badge">Bloqueado</span> }
+                  @else { <span class="ok-badge">Livre</span> }
+                  <span class="failure-label" [class.failure]="investimento.falha">{{ investimento.falha ? "Falha registrada" : "Sem falha" }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pagination" aria-label="Paginação dos investimentos">
+        <button type="button" class="secondary-button" (click)="paginaAnterior()" [disabled]="paginaAtual() === 0 || carregando()">Anterior</button>
+        <span>{{ totalRegistros() }} registro(s)</span>
+        <button type="button" class="secondary-button" (click)="proximaPagina()" [disabled]="paginaAtual() + 1 >= totalPaginas() || carregando()">Próxima</button>
+      </nav>
+    }
+  </section>
+</main>

@@ -38,6 +38,10 @@ export class InvestimentoConsultaService {
     if (filtros.status) params = params.set("status", filtros.status);
     if (filtros.tipoProduto) params = params.set("tipoProduto", filtros.tipoProduto);
     if (filtros.nomeProduto?.trim()) params = params.set("nomeProduto", filtros.nomeProduto.trim());
+    if (filtros.usuario?.trim()) params = params.set("usuario", filtros.usuario.trim());
+    if (filtros.vencimentoAte) params = params.set("vencimentoAte", filtros.vencimentoAte);
+    if (filtros.bloqueado !== undefined) params = params.set("bloqueado", String(filtros.bloqueado));
+    if (filtros.falha !== undefined) params = params.set("falha", String(filtros.falha));
 
     return this.http.get<PaginaInvestimentos>(`${this.base}/admin`, { params });
   }

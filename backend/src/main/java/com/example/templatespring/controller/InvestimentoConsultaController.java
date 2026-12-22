@@ -6,6 +6,7 @@ import com.example.templatespring.dto.movimentacao.response.MovimentacaoSaldoRes
 import com.example.templatespring.entity.enums.StatusInvestimento;
 import com.example.templatespring.entity.enums.TipoProduto;
 import com.example.templatespring.service.InvestimentoConsultaService;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -58,15 +59,26 @@ public class InvestimentoConsultaController {
     }
 
     @GetMapping("/admin")
-    @PreAuthorize("hasAuthority('INVESTIMENTO_VISUALIZAR_TODOS')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'INVESTIMENTO_VISUALIZAR_TODOS')")
     public ResponseEntity<Page<InvestimentoConsultaResponse>> listarAdministrativamente(
             @RequestParam(required = false) StatusInvestimento status,
             @RequestParam(required = false) TipoProduto tipoProduto,
             @RequestParam(required = false) String nomeProduto,
+            @RequestParam(required = false) String usuario,
+            @RequestParam(required = false) LocalDate vencimentoAte,
+            @RequestParam(required = false) Boolean bloqueado,
+            @RequestParam(required = false) Boolean falha,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(investimentoConsultaService.listarAdministrativamente(
-                status, tipoProduto, nomeProduto, pagina(page, size, "createdAt")));
+                status,
+                tipoProduto,
+                nomeProduto,
+                usuario,
+                vencimentoAte,
+                bloqueado,
+                falha,
+                pagina(page, size, "createdAt")));
     }
 
     private Pageable pagina(int page, int size, String campoOrdenacao) {

@@ -23,6 +23,7 @@ export interface InvestimentoConsulta {
   liquidez: TipoLiquidez;
   nivelRisco: string;
   bloqueado: boolean;
+  falha: boolean;
   atualizadoEm: string | null;
 }
 
@@ -54,6 +55,10 @@ export interface InvestimentoFiltros {
   status?: StatusInvestimento;
   tipoProduto?: TipoProduto;
   nomeProduto?: string;
+  usuario?: string;
+  vencimentoAte?: string;
+  bloqueado?: boolean;
+  falha?: boolean;
   page?: number;
   size?: number;
 }
