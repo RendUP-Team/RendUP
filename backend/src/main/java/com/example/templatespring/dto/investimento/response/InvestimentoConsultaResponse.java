@@ -40,5 +40,6 @@ public class InvestimentoConsultaResponse {
     private TipoLiquidez liquidez;
     private String nivelRisco;
     private boolean bloqueado;
+    private boolean falha;
     private LocalDateTime atualizadoEm;
 }

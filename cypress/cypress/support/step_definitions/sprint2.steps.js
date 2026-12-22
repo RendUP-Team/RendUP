@@ -120,6 +120,17 @@ Before(() => {
   currentActor = investor;
   cy.clearCookies();
   cy.clearLocalStorage();
+
+  // O cabeçalho consulta notificações em todas as páginas autenticadas.
+  // Essas chamadas auxiliares não devem deslogar o usuário durante os cenários.
+  cy.intercept("GET", /\/api\/v1\/notificacoes\/nao-lidas\/count(?:\?.*)?$/, {
+    statusCode: 200,
+    body: { quantidade: 0 },
+  }).as("sharedNotificationsUnreadCount");
+  cy.intercept("GET", /\/api\/v1\/notificacoes(?:\?.*)?$/, {
+    statusCode: 200,
+    body: page([]),
+  }).as("sharedNotificationsPage");
 });
 
 Given("que estou autenticado como investidor", () => {

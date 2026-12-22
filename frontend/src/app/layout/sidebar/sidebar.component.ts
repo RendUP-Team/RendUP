@@ -36,4 +36,8 @@ export class SidebarComponent {
   get podeExecutarJobs(): boolean {
     return this.isAdmin || this.usuario()?.permissoes?.includes("JOB_FINANCEIRO_EXECUTAR") === true;
   }
+
+  get podeConsultarInvestimentos(): boolean {
+    return this.isAdmin || this.usuario()?.permissoes?.includes("INVESTIMENTO_VISUALIZAR_TODOS") === true;
+  }
 }

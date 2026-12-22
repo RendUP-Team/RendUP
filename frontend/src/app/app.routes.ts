@@ -77,6 +77,14 @@ export const routes: Routes = [
           import("./pages/admin/usuarios/admin-usuarios.component").then((m) => m.AdminUsuariosComponent),
       },
       {
+        path: "admin/investimentos",
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import("./pages/admin/investimentos/admin-investimentos.component").then(
+            (m) => m.AdminInvestimentosComponent,
+          ),
+      },
+      {
         path: "admin/produtos",
         canActivate: [produtoAdminGuard],
         loadComponent: () =>

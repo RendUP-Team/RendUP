@@ -3,14 +3,20 @@ package com.example.templatespring.service;
 import com.example.templatespring.dto.investimento.response.InvestimentoConsultaDetalheResponse;
 import com.example.templatespring.dto.investimento.response.InvestimentoConsultaResponse;
 import com.example.templatespring.dto.movimentacao.response.MovimentacaoSaldoResponse;
+import com.example.templatespring.entity.ConsultaInvestimentoAdministrativo;
 import com.example.templatespring.entity.Investimento;
 import com.example.templatespring.entity.MovimentacaoSaldo;
 import com.example.templatespring.entity.enums.StatusInvestimento;
+import com.example.templatespring.entity.enums.TipoNotificacao;
 import com.example.templatespring.entity.enums.TipoProduto;
 import com.example.templatespring.entity.security.Usuario;
 import com.example.templatespring.exception.RecursoNaoEncontradoException;
+import com.example.templatespring.repository.ConsultaInvestimentoAdministrativoRepository;
 import com.example.templatespring.repository.InvestimentoRepository;
 import com.example.templatespring.repository.MovimentacaoSaldoRepository;
+import com.example.templatespring.repository.NotificacaoRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -26,14 +32,20 @@ public class InvestimentoConsultaService {
     private final UsuarioAutenticadoService usuarioAutenticadoService;
     private final InvestimentoRepository investimentoRepository;
     private final MovimentacaoSaldoRepository movimentacaoSaldoRepository;
+    private final ConsultaInvestimentoAdministrativoRepository consultaAdminRepository;
+    private final NotificacaoRepository notificacaoRepository;
 
     public InvestimentoConsultaService(
             UsuarioAutenticadoService usuarioAutenticadoService,
             InvestimentoRepository investimentoRepository,
-            MovimentacaoSaldoRepository movimentacaoSaldoRepository) {
+            MovimentacaoSaldoRepository movimentacaoSaldoRepository,
+            ConsultaInvestimentoAdministrativoRepository consultaAdminRepository,
+            NotificacaoRepository notificacaoRepository) {
         this.usuarioAutenticadoService = usuarioAutenticadoService;
         this.investimentoRepository = investimentoRepository;
         this.movimentacaoSaldoRepository = movimentacaoSaldoRepository;
+        this.consultaAdminRepository = consultaAdminRepository;
+        this.notificacaoRepository = notificacaoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -80,16 +92,44 @@ public class InvestimentoConsultaService {
                 .map(this::mapearMovimentacao);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Page<InvestimentoConsultaResponse> listarAdministrativamente(
             StatusInvestimento status,
             TipoProduto tipoProduto,
             String nomeProduto,
+            String usuarioFiltro,
+            LocalDate vencimentoAte,
+            Boolean bloqueado,
+            Boolean falha,
             Pageable pageable) {
         String nome = nomeProduto == null || nomeProduto.isBlank() ? null : nomeProduto.trim();
-        return investimentoRepository
-                .buscarConsultaAdministrativa(status, tipoProduto, nome, pageable)
-                .map(this::mapear);
+        String usuario = usuarioFiltro == null || usuarioFiltro.isBlank() ? null : usuarioFiltro.trim();
+        Usuario executor = usuarioAutenticadoService.get();
+        Page<InvestimentoConsultaResponse> resultado = investimentoRepository
+                .buscarConsultaAdministrativa(
+                        status,
+                        tipoProduto,
+                        nome,
+                        usuario,
+                        vencimentoAte,
+                        bloqueado,
+                        falha,
+                        TipoNotificacao.FALHA,
+                        pageable)
+                .map(this::mapearAdministrativamente);
+
+        ConsultaInvestimentoAdministrativo consulta = new ConsultaInvestimentoAdministrativo();
+        consulta.setUsuarioExecutor(executor);
+        consulta.setConsultadaEm(LocalDateTime.now());
+        consulta.setFiltroUsuario(usuario);
+        consulta.setFiltroProduto(nome);
+        consulta.setFiltroStatus(status);
+        consulta.setFiltroVencimentoAte(vencimentoAte);
+        consulta.setFiltroBloqueado(bloqueado);
+        consulta.setFiltroFalha(falha);
+        consulta.setRegistrosRetornados(resultado.getNumberOfElements());
+        consultaAdminRepository.save(consulta);
+        return resultado;
     }
 
     private InvestimentoConsultaDetalheResponse detalhar(Investimento investimento) {
@@ -143,6 +183,15 @@ public class InvestimentoConsultaService {
                 .bloqueado(investimento.isBloqueado())
                 .atualizadoEm(investimento.getUpdatedAt())
                 .build();
+    }
+
+    private InvestimentoConsultaResponse mapearAdministrativamente(Investimento investimento) {
+        InvestimentoConsultaResponse resposta = mapear(investimento);
+        resposta.setFalha(notificacaoRepository.existsByUsuarioIdAndTipoAndContextoContaining(
+                investimento.getUsuario().getId(),
+                TipoNotificacao.FALHA,
+                "investimentoId=" + investimento.getId()));
+        return resposta;
     }
 
     private MovimentacaoSaldoResponse mapearMovimentacao(MovimentacaoSaldo movimentacao) {
