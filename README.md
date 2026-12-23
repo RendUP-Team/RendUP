@@ -50,3 +50,11 @@ Existem diversos tipos de investimentos, cada um com características, níveis d
 |**José Lucas**        | Scrum Master          | **SM** |
 |**Zeton**             | Product Owner / DevOps| **PO/DevOps** |
 |**Alissom Silva**     | Analista de Qualidade | **QA** |
+
+## Equipe - Release 4
+
+| Integrante           | Papel                 |  Sigla |
+| :------------------- | :-------------------- | :----: |
+|**Alissom Silva**     | Scrum Master          | **SM** |
+|**José Lucas**        | Product Owner / DevOps| **PO/DevOps** |
+|**Zeton**             | Analista de Qualidade | **QA** |
